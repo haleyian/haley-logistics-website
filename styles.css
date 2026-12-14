@@ -54,7 +54,7 @@ h1, h2 { margin: 0; font-weight: 400; }
 .lock-mark { color: var(--orange); font-size: 28px; }
 .reports-panel p { max-width: 470px; margin: 0; font: italic 18px/1.55 var(--serif); }
 .reports-panel > .subtle-link { display: inline-block; margin-top: 20px; }
-.bear-illustration { position: absolute; width: 180px; height: 130px; right: 12px; bottom: 0; opacity: .9; background: url("assets/black-bear-engraving.png") center / contain no-repeat; }
+
 .site-footer { border-top: 1px solid var(--line); }
 .footer-inner { min-height: 72px; display: flex; justify-content: space-between; align-items: center; gap: 24px; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
 .footer-inner a { color: var(--ink); }
