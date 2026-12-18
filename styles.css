@@ -196,3 +196,49 @@ h1, h2 { margin: 0; font-weight: 400; }
   .header-tagline { display: none; }
   .primary-nav a { font-size: 11px; }
 }
+
+
+/* Site-wide dropdown navigation: desktop and mobile use the same menu */
+@media (min-width: 901px) {
+  .nav-container { width: min(100% - 48px, 1180px); }
+  .mobile-menu { display: block !important; padding-block: 12px; }
+  .primary-nav { display: none !important; }
+  .mobile-menu summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 42px;
+    padding: 7px 13px;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font: 700 13px/1.4 var(--sans);
+    letter-spacing: .13em;
+    text-transform: uppercase;
+  }
+  .mobile-menu-panel {
+    top: calc(100% + 1px);
+    left: 0;
+    width: 360px;
+    max-width: min(90vw, 430px);
+  }
+}
+@media (max-width: 900px) {
+  .mobile-menu { display: block !important; }
+  .primary-nav { display: none !important; }
+}
+.mobile-menu-panel nav a {
+  display: block !important;
+  width: 100%;
+  padding: 13px 0;
+  color: var(--ink);
+  font: 700 13px/1.4 var(--sans);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  border: 0;
+}
+.mobile-menu-panel nav a.active {
+  color: var(--ink);
+  border-left: 3px solid var(--orange);
+  padding-left: 12px;
+}
+.mobile-menu-panel nav a.personnel-link { color: var(--muted); }
