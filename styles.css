@@ -175,11 +175,24 @@ h1, h2 { margin: 0; font-weight: 400; }
 .mobile-menu-panel .menu-divider { flex: 0 0 1px; width: 100%; margin: 8px 0; background: var(--line); }
 
 
-/* Desktop header fit: keep Personnel Access visible at common laptop widths */
-@media (min-width: 901px) and (max-width: 1200px) {
+
+
+/* Desktop navigation: keep every destination in the visible navigation row */
+@media (min-width: 901px) {
+  .nav-container { width: min(100% - 48px, 1180px); }
+  .primary-nav {
+    display: flex;
+    width: 100%;
+    justify-content: flex-start;
+    align-items: center;
+    gap: clamp(14px, 2.4vw, 30px);
+    overflow: visible;
+  }
+  .primary-nav a { flex: 0 0 auto; }
+  .primary-nav .personnel-link { margin-left: auto; }
+}
+@media (min-width: 901px) and (max-width: 1320px) {
   .header-main { gap: 18px; }
   .header-tagline { display: none; }
-  .primary-nav { justify-content: flex-start; gap: clamp(16px, 2.5vw, 30px); }
-  .primary-nav .personnel-link { margin-left: auto; }
   .primary-nav a { font-size: 11px; }
 }
