@@ -242,3 +242,24 @@ h1, h2 { margin: 0; font-weight: 400; }
   padding-left: 12px;
 }
 .mobile-menu-panel nav a.personnel-link { color: var(--muted); }
+
+
+/* Corporate submenu links */
+.mobile-menu-panel nav .menu-subnav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin: 0 0 4px 16px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.mobile-menu-panel nav .menu-subnav a {
+  padding: 9px 0;
+  font-size: 11px;
+  letter-spacing: .12em;
+  color: var(--muted);
+}
+.mobile-menu-panel nav .menu-subnav a:hover,
+.mobile-menu-panel nav .menu-subnav a.active {
+  color: var(--ink);
+}
