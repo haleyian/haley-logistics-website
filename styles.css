@@ -263,3 +263,63 @@ h1, h2 { margin: 0; font-weight: 400; }
 .mobile-menu-panel nav .menu-subnav a.active {
   color: var(--ink);
 }
+
+
+/* Homepage completed-projects archive section */
+.completed-projects {
+  padding-block: 58px 68px;
+}
+.completed-projects-intro {
+  max-width: 900px;
+  margin-bottom: 34px;
+}
+.completed-projects-intro h2 {
+  margin: 0 0 22px;
+  font: 700 24px/1.25 var(--sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.completed-projects-intro p {
+  margin: 0 0 12px;
+  max-width: 880px;
+  font: italic 19px/1.65 var(--serif);
+}
+.completed-project-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.completed-project-table th,
+.completed-project-table td {
+  padding: 17px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.completed-project-table th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.completed-project-table td:first-child,
+.completed-project-table th:first-child {
+  width: 44%;
+}
+.completed-project-table td:first-child {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.completed-project-table td:last-child {
+  font: italic 21px/1.35 var(--serif);
+}
+@media (max-width: 560px) {
+  .completed-projects { padding-block: 42px 48px; }
+  .completed-projects-intro h2 { font-size: 20px; }
+  .completed-projects-intro p { font-size: 17px; }
+  .completed-project-table td:first-child,
+  .completed-project-table th:first-child { width: 30%; }
+  .completed-project-table td:last-child { font-size: 18px; }
+  .completed-project-table th, .completed-project-table td { padding: 13px 0; }
+}
