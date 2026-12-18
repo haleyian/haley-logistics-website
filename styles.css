@@ -173,3 +173,13 @@ h1, h2 { margin: 0; font-weight: 400; }
 .mobile-menu-panel nav a.active { color: var(--ink); border-left: 3px solid var(--orange); padding-left: 12px; }
 .mobile-menu-panel nav a.personnel-link { color: var(--muted); }
 .mobile-menu-panel .menu-divider { flex: 0 0 1px; width: 100%; margin: 8px 0; background: var(--line); }
+
+
+/* Desktop header fit: keep Personnel Access visible at common laptop widths */
+@media (min-width: 901px) and (max-width: 1200px) {
+  .header-main { gap: 18px; }
+  .header-tagline { display: none; }
+  .primary-nav { justify-content: flex-start; gap: clamp(16px, 2.5vw, 30px); }
+  .primary-nav .personnel-link { margin-left: auto; }
+  .primary-nav a { font-size: 11px; }
+}
