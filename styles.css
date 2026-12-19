@@ -85,7 +85,8 @@ h1, h2 { margin: 0; font-weight: 400; }
   .header-tagline { white-space: normal; font-size: 15px; }
   .primary-nav { gap: 20px; }
   .primary-nav a { font-size: 10px; }
-  .hero { min-height: 410px; }
+  .hero { min-height: 540px; }
+  .hero-image { background-size: auto 100%; background-position: center center; }
   .hero h1 { font-size: 43px; }
   .hero-tagline { font-size: 21px; }
   .panel { padding-inline: 0; }
