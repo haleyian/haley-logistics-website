@@ -420,3 +420,40 @@ h1, h2 { margin: 0; font-weight: 400; }
     font-size: clamp(28px, 7vw, 38px);
   }
 }
+
+
+/* Participant application: reveal the invitation notice when the envelope is opened */
+.invitation-reveal {
+  width: min(100%, 760px);
+  margin: 0 auto;
+}
+.invitation-reveal > summary {
+  display: block;
+  cursor: pointer;
+  list-style: none;
+}
+.invitation-reveal > summary::-webkit-details-marker {
+  display: none;
+}
+.invitation-reveal > summary:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 8px;
+}
+.invitation-reveal .invitation-envelope {
+  width: 100%;
+  max-width: 760px;
+  transition: transform 180ms ease;
+}
+.invitation-reveal > summary:hover .invitation-envelope {
+  transform: translateY(-3px);
+}
+.invitation-reveal .invitation-message {
+  margin: 38px auto 0;
+  width: fit-content;
+  max-width: 100%;
+}
+@media (max-width: 700px) {
+  .invitation-reveal .invitation-message {
+    margin: 28px 8px 0;
+  }
+}
