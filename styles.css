@@ -423,12 +423,18 @@ h1, h2 { margin: 0; font-weight: 400; }
 
 
 /* Participant application: reveal the invitation notice when the envelope is opened */
+.invitation-panel {
+  display: block;
+  padding: 58px 34px 92px;
+}
 .invitation-reveal {
   width: 100%;
+  max-width: 1240px;
   margin: 0 auto;
 }
 .invitation-reveal > summary {
   display: block;
+  width: min(100%, 560px);
   cursor: pointer;
   list-style: none;
 }
@@ -454,16 +460,26 @@ h1, h2 { margin: 0; font-weight: 400; }
 }
 .invitation-reveal[open] {
   display: grid;
-  grid-template-columns: minmax(280px, .95fr) minmax(320px, 1.05fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(34px, 5vw, 72px);
+  gap: clamp(40px, 6vw, 90px);
+}
+.invitation-reveal[open] > summary {
+  width: 100%;
 }
 .invitation-reveal[open] .invitation-message {
   margin: 0;
-  width: fit-content;
-  max-width: 100%;
+  width: 100%;
+  max-width: 640px;
+}
+.invitation-reveal[open] .invitation-message p {
+  display: block;
+  width: 100%;
 }
 @media (max-width: 760px) {
+  .invitation-panel {
+    padding: 38px 0 68px;
+  }
   .invitation-reveal[open] {
     grid-template-columns: 1fr;
     gap: 28px;
@@ -473,5 +489,6 @@ h1, h2 { margin: 0; font-weight: 400; }
   }
   .invitation-reveal[open] .invitation-message {
     margin: 0 8px;
+    width: auto;
   }
 }
