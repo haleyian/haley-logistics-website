@@ -30,7 +30,7 @@ a:hover { color: var(--orange); }
 .primary-nav .personnel-link { margin-left: auto; }
 .personnel-link span { font-size: 18px; margin-right: 8px; }
 .hero { position: relative; min-height: 500px; overflow: hidden; display: flex; align-items: center; background: linear-gradient(90deg, #252b2d 0%, #596166 42%, #f3f1ec 100%); }
-.hero-image { position: absolute; z-index: 1; inset: 0; background-image: url("assets/atlas-homepage-monochrome.png"); background-repeat: no-repeat; background-size: cover; background-position: center 48%; }
+.hero-image { position: absolute; z-index: 1; inset: 0; background-image: url("assets/atlas-founder.png"); background-repeat: no-repeat; background-size: auto 175%; background-position: 70% 44%; }
 .hero-shade { display: none; }
 .hero-content { position: relative; z-index: 2; padding-block: 65px; color: #fff; }
 .hero-kicker { margin: 0 0 18px; font-size: 13px; font-weight: 700; letter-spacing: .35em; }
