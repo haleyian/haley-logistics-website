@@ -29,10 +29,10 @@ a:hover { color: var(--orange); }
 .primary-nav a.active { border-color: var(--orange); }
 .primary-nav .personnel-link { margin-left: auto; }
 .personnel-link span { font-size: 18px; margin-right: 8px; }
-.hero { position: relative; min-height: 500px; overflow: hidden; display: flex; align-items: center; background: var(--paper); }
-.hero-image { position: absolute; inset: 0; background-image: url("assets/atlas-homepage-monochrome.png"); background-size: cover; background-position: center 48%; }
-.hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,24,25,.72) 0%, rgba(20,24,25,.48) 35%, rgba(245,243,238,.12) 68%, rgba(245,243,238,.82) 100%); }
-.hero-content { position: relative; z-index: 1; padding-block: 65px; color: #fff; }
+.hero { position: relative; min-height: 500px; overflow: hidden; display: flex; align-items: center; background: linear-gradient(90deg, #252b2d 0%, #596166 42%, #f3f1ec 100%); }
+.hero-image { position: absolute; z-index: 1; inset: 0; background-image: url("assets/atlas-homepage-monochrome.png"); background-repeat: no-repeat; background-size: cover; background-position: center 48%; }
+.hero-shade { display: none; }
+.hero-content { position: relative; z-index: 2; padding-block: 65px; color: #fff; }
 .hero-kicker { margin: 0 0 18px; font-size: 13px; font-weight: 700; letter-spacing: .35em; }
 h1, h2 { margin: 0; font-weight: 400; }
 .hero h1 { max-width: 700px; font: 400 clamp(42px, 5.2vw, 68px)/1.08 var(--serif); letter-spacing: -.035em; }
