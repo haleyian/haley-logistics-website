@@ -356,3 +356,14 @@ h1, h2 { margin: 0; font-weight: 400; }
   .project-entry p { font-size: 17px; }
   .redaction { width: min(20em, 100%); }
 }
+
+
+.project-entry p + p {
+  margin-top: 14px;
+}
+.project-entry .project-outcome {
+  margin-top: 22px;
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: .04em;
+}
