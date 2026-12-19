@@ -116,12 +116,9 @@ h1, h2 { margin: 0; font-weight: 400; }
 .founder-copy { max-width: 620px; padding-top: 5px; font: 19px/1.8 var(--serif); }
 .founder-copy p { margin: 0 0 23px; }
 .founder-copy .founder-signoff { margin-top: 38px; font-style: italic; }
-.participant-page { min-height: 600px; }
-.invitation-only { max-width: 720px; margin: 78px auto 130px; text-align: center; }
-.institutional-name { margin: 0 0 40px; font-size: 12px; font-weight: 700; letter-spacing: .25em; }
-.invitation-only h2 { font: 400 clamp(25px, 3.5vw, 38px)/1.3 var(--serif); }
-.invitation-rule { width: 70px; height: 1px; margin: 36px auto; background: var(--line); }
-.invitation-tagline { margin: 0; color: var(--muted); font: italic 16px/1.4 var(--serif); }
+.participant-page { min-height: 0; }
+.invitation-only { max-width: 720px; margin: 48px auto 90px; text-align: center; }
+.invitation-only p { margin: 0; font: 19px/1.6 var(--serif); }
 @media (max-width: 700px) {
   .page-intro { padding-top: 48px; }
   .corporate-copy { font-size: 17px; }
