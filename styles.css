@@ -372,3 +372,51 @@ h1, h2 { margin: 0; font-weight: 400; }
   font-size: 13px;
   letter-spacing: .04em;
 }
+
+
+/* Participant invitation: approved envelope artwork and separate invitation wording */
+.invitation-panel {
+  display: grid;
+  grid-template-columns: minmax(280px, .95fr) minmax(320px, 1.05fr);
+  align-items: center;
+  gap: clamp(34px, 5vw, 72px);
+  padding: 58px 34px 92px;
+}
+.invitation-envelope {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  object-fit: contain;
+}
+.invitation-message {
+  position: relative;
+  padding: 4px 0 20px 28px;
+  border-left: 3px solid var(--orange);
+}
+.invitation-message p {
+  display: inline-block;
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 5px solid var(--orange);
+  font: italic 400 clamp(30px, 4vw, 48px)/1.16 var(--serif);
+  letter-spacing: -.02em;
+}
+@media (max-width: 700px) {
+  .invitation-panel {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 38px 0 68px;
+  }
+  .invitation-envelope {
+    width: min(100%, 500px);
+    margin-inline: auto;
+  }
+  .invitation-message {
+    margin: 0 8px;
+    padding-left: 20px;
+  }
+  .invitation-message p {
+    font-size: clamp(28px, 7vw, 38px);
+  }
+}
