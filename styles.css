@@ -432,6 +432,9 @@ h1, h2 { margin: 0; font-weight: 400; }
   cursor: pointer;
   list-style: none;
 }
+.invitation-reveal > summary .invitation-envelope {
+  cursor: pointer;
+}
 .invitation-reveal > summary::-webkit-details-marker {
   display: none;
 }
