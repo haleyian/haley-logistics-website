@@ -323,3 +323,36 @@ h1, h2 { margin: 0; font-weight: 400; }
   .completed-project-table td:last-child { font-size: 18px; }
   .completed-project-table th, .completed-project-table td { padding: 13px 0; }
 }
+
+
+/* Project Register entries and editorial redaction */
+.project-writeups {
+  max-width: 900px;
+  padding: 48px 0 76px;
+}
+.project-entry {
+  padding: 28px 0 32px;
+  border-bottom: 1px solid var(--line);
+}
+.project-entry h2 {
+  margin: 0 0 16px;
+  font: 400 28px/1.25 var(--serif);
+}
+.project-entry p {
+  margin: 0;
+  font: 18px/1.7 var(--serif);
+}
+.redaction {
+  display: inline-block;
+  width: 20em;
+  max-width: 100%;
+  height: .88em;
+  vertical-align: -.04em;
+  background: #171717;
+}
+@media (max-width: 560px) {
+  .project-writeups { padding: 34px 0 54px; }
+  .project-entry h2 { font-size: 24px; }
+  .project-entry p { font-size: 17px; }
+  .redaction { width: min(20em, 100%); }
+}
