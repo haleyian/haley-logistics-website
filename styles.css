@@ -112,7 +112,7 @@ h1, h2 { margin: 0; font-weight: 400; }
 .corporate-links a span { color: var(--orange); margin-left: 8px; }
 .founder-layout { display: grid; grid-template-columns: minmax(260px, .85fr) 1.15fr; gap: 64px; align-items: start; padding: 52px 0 78px; }
 .founder-portrait { position: relative; min-height: 470px; background: #e7e3da url("assets/atlas-founder.png") center 38% / cover no-repeat; }
-.founder-portrait::after { content: ""; position: absolute; left: 12%; top: 31%; width: 76%; height: 13px; background: #e87524; }
+/* Founder redaction is part of the image artwork; no CSS overlay. */
 .founder-copy { max-width: 620px; padding-top: 5px; font: 19px/1.8 var(--serif); }
 .founder-copy p { margin: 0 0 23px; }
 .founder-copy .founder-signoff { margin-top: 38px; font-style: italic; }
@@ -128,7 +128,6 @@ h1, h2 { margin: 0; font-weight: 400; }
   .corporate-links { flex-direction: column; gap: 18px; padding-bottom: 48px; }
   .founder-layout { grid-template-columns: 1fr; gap: 30px; padding-top: 32px; }
   .founder-portrait { min-height: 360px; }
-  .founder-portrait::after { top: 31%; }
   .founder-copy { font-size: 17px; }
   .invitation-only { margin: 58px auto 90px; }
 }
