@@ -50,7 +50,7 @@
  const adminPanel=document.getElementById('participant-admin');
  adminPanel.hidden=!admin;
  content.hidden=false;
- if(admin) setupParticipantAdmin();
+
  async function setupParticipantAdmin(){
    const rows=document.getElementById('participant-list');
    async function callAdmin(action,extra={}){
@@ -104,6 +104,7 @@
  const sectionDefs=[['overview','Project Information'],['itinerary','Itinerary'],['documents','Documents'],['gallery','Gallery']];
  let selected=null, projects=[];
  const el=(tag,attrs={},txt)=>{const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(txt!==undefined)n.textContent=txt;return n};
+ if(admin) setupParticipantAdmin();
  async function loadProjects(){
    const {data,error}=await db.from('projects').select('*').order('sort_order').order('created_at');
    if(error){say('Unable to load projects: '+error.message,true);return}
