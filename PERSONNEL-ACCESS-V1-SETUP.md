@@ -69,4 +69,13 @@ Deployment requirements (not yet completed):
 4. Keep JWT verification enabled. The function additionally verifies the caller's current user record and trusted `app_metadata.role = founder_admin`.
 5. Test invitation, first password setup, suspension, reactivation, and deletion with test participant accounts before use with real invitees.
 
-The source being committed does not mean the function is deployed or that participant administration is operational. The dashboard UI must call this function and be tested after deployment. The manual Gmail workflow remains intentional; no SMTP provider is configured.
+The source being committed does not mean the function is deployed or that participant administration is operational. The Founder-only dashboard panel is now wired to call this function. The function itself is not yet deployed, so account listing and actions will not work until deployment and testing are complete. The manual Gmail workflow for invitation links remains intentional; no SMTP provider is configured.
+
+
+## Current implementation status — 20 Dec 2026
+
+- Founder dashboard includes a gated participant-administration panel for account listing, invitation-link generation, suspension, reactivation, and deactivation.
+- Invitation links are displayed for manual delivery; the portal does not send invitation email.
+- The Personnel Access page now includes a first-password form for invitation links and a password-update form for recovery links.
+- These flows are committed source code only. The Edge Function is not deployed and live email delivery / end-to-end account flows have not been verified.
+- Password-reset email delivery still depends on a working Supabase Auth email sender. Manual invitation email does not provide password-reset email delivery. Do not invite real participants until this is resolved and tested.
