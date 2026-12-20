@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Personnel Dashboard | Haley Logistics Co.</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
+<link rel="stylesheet" href="styles.css?v=final-review-2">
+<style>
+.portal-wrap{padding:42px 0 90px}.portal-top{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:22px}.portal-top p{margin:6px 0 0;color:var(--muted)}.portal-grid{display:grid;grid-template-columns:minmax(220px, .8fr) minmax(0,2fr);gap:28px;margin-top:28px}.portal-card{border:1px solid var(--line);background:rgba(255,255,255,.42);padding:24px;min-width:0}.portal-card h2{font:700 16px/1.4 var(--sans);letter-spacing:.08em;text-transform:uppercase;margin:0 0 16px}.portal-button{border:0;background:var(--ink);color:#fff;padding:12px 16px;font:700 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}.portal-button.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}.portal-button:disabled{opacity:.5}.portal-input,.portal-textarea,.portal-select{width:100%;padding:11px 12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:15px var(--sans);box-sizing:border-box}.portal-textarea{min-height:130px;resize:vertical}.portal-label{display:block;margin:14px 0 6px;font:700 11px var(--sans);letter-spacing:.1em;text-transform:uppercase}.project-list{display:grid;gap:8px}.project-choice{display:block;width:100%;text-align:left;padding:13px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:600 13px var(--sans)}.project-choice.active{border-color:var(--ink);background:rgba(0,0,0,.045)}.project-choice small{display:block;color:var(--muted);margin-top:4px;font-weight:400}.portal-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.portal-form-grid .wide{grid-column:1/-1}.section-editor{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}.portal-status{min-height:22px;margin:14px 0 0;color:#286344;font:13px var(--sans)}.portal-status.error{color:#a33}.empty-note{color:var(--muted);font-size:14px}@media(max-width:720px){.portal-grid{grid-template-columns:1fr}.portal-form-grid{grid-template-columns:1fr}.portal-form-grid .wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="shell header-main"><a class="brand" href="index.html"><span class="monogram">HL</span><span class="brand-divider"></span><span class="brand-name">HALEY LOGISTICS CO.<small>PRIVATE OPERATIONS</small></span></a><div class="header-tagline"><span class="tagline-mark">∕∕</span><span>Planning What the Founder Wants Since 2021.</span></div></div><div class="nav-rule"><div class="shell nav-container"><a class="personnel-link active" href="personnel-access.html">Personnel Access</a></div></div></header>
+<main class="shell portal-wrap">
+<div class="portal-top"><div><p class="small-label">RESTRICTED AREA / AUTHORIZED PERSONNEL</p><h1>Project Dashboard</h1><p id="identity">Checking access…</p></div><button id="sign-out" class="portal-button secondary" type="button">Sign Out</button></div>
+<div id="portal-content" hidden>
+<div class="portal-grid">
+<aside class="portal-card"><h2>Project Register</h2><div id="project-list" class="project-list"><p class="empty-note">Loading projects…</p></div><div id="create-project-wrap" hidden><div class="section-editor"><h2>New Project</h2><label class="portal-label" for="new-name">Project name</label><input class="portal-input" id="new-name" maxlength="140"><label class="portal-label" for="new-number">Project number</label><input class="portal-input" id="new-number" type="number" min="1"><button id="create-project" class="portal-button" type="button" style="margin-top:14px">Create Project</button></div></div></aside>
+<section class="portal-card"><div id="project-detail"><h2>Project Information</h2><p class="empty-note">Select a project to view its information.</p></div></section>
+</div></div>
+<p id="portal-status" class="portal-status" role="status" aria-live="polite"></p>
+</main>
+<footer class="site-footer"><div class="shell footer-inner"><span>HALEY LOGISTICS CO.</span><span>Planning Ahead. Explaining Later.</span></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script>
+(async()=>{
+ const status=document.getElementById('portal-status'), content=document.getElementById('portal-content');
+ const say=(m,e=false)=>{status.textContent=m;status.className='portal-status'+(e?' error':'')};
+ if(!window.supabase||!window.HALEY_SUPABASE_URL||!window.HALEY_SUPABASE_PUBLISHABLE_KEY){say('Portal connection is unavailable.',true);return}
+ const db=window.supabase.createClient(window.HALEY_SUPABASE_URL,window.HALEY_SUPABASE_PUBLISHABLE_KEY);
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){location.replace('personnel-access.html');return}
+ document.getElementById('identity').textContent='Signed in as '+(session.user.email||'authorized participant');
+ document.getElementById('sign-out').onclick=async()=>{await db.auth.signOut();location.replace('personnel-access.html')};
+ const {data:isAdmin,error:adminError}=await db.rpc('is_founder_admin');
+ if(adminError){say('Could not verify account permissions. Please contact the Founder.',true);return}
+ const admin=!!isAdmin;
+ document.getElementById('create-project-wrap').hidden=!admin;
+ content.hidden=false;
+ const list=document.getElementById('project-list'), detail=document.getElementById('project-detail');
+ const sectionDefs=[['overview','Project Information'],['itinerary','Itinerary'],['documents','Documents'],['gallery','Gallery']];
+ let selected=null, projects=[];
+ const el=(tag,attrs={},txt)=>{const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(txt!==undefined)n.textContent=txt;return n};
+ async function loadProjects(){
+   const {data,error}=await db.from('projects').select('*').order('sort_order').order('created_at');
+   if(error){say('Unable to load projects: '+error.message,true);return}
+   projects=data||[];list.replaceChildren();
+   if(!projects.length)list.append(el('p',{class:'empty-note'},'No projects have been published yet.'));
+   projects.forEach(p=>{const b=el('button',{type:'button',class:'project-choice'+(selected?.id===p.id?' active':'')},(p.project_number?'PROJECT '+String(p.project_number).padStart(3,'0')+' — ':'')+p.name);b.append(el('small',{},p.is_published?'Published':'Draft'));b.onclick=()=>openProject(p);list.append(b)});
+ }
+ async function openProject(p){
+   selected=p;await loadProjects();detail.replaceChildren();
+   const title=el('h2',{},'Project Settings');
+   detail.append(title);
+   const form=el('div',{class:'portal-form-grid'});
+   const name=el('input',{class:'portal-input',value:p.name,maxlength:'140'});
+   const number=el('input',{class:'portal-input',type:'number',min:'1',value:p.project_number??''});
+   const summary=el('textarea',{class:'portal-textarea'});summary.value=p.summary||'';
+   const published=el('select',{class:'portal-select'});[['true','Published'],['false','Draft']].forEach(([v,t])=>published.append(el('option',{value:v},t)));published.value=String(p.is_published);
+   function field(label,node,wide=false){const box=el('div',wide?{class:'wide'}:{});box.append(el('label',{class:'portal-label'},label),node);form.append(box)}
+   field('Project name',name);field('Project number',number);field('Summary',summary,true);field('Visibility',published);
+   const save=el('button',{type:'button',class:'portal-button'},'Save Project');
+   if(!admin){[name,number,summary,published].forEach(x=>x.disabled=true);save.hidden=true}
+   save.onclick=async()=>{const {error}=await db.from('projects').update({name:name.value.trim(),project_number:number.value?Number(number.value):null,summary:summary.value,is_published:published.value==='true',updated_at:new Date().toISOString()}).eq('id',p.id);if(error)say('Project save failed: '+error.message,true);else{say('Project saved.');await loadProjects()}};
+   detail.append(form,save);
+   for(const [key,label] of sectionDefs){
+     const sec=(p.sections||[]).find(s=>s.section_key===key);
+     const wrap=el('div',{class:'section-editor'});wrap.append(el('h2',{},label));
+     const body=el('textarea',{class:'portal-textarea','aria-label':label+' content'});body.value=sec?.body||'';
+     const vis=el('select',{class:'portal-select'});[['true','Published'],['false','Draft']].forEach(([v,t])=>vis.append(el('option',{value:v},t)));vis.value=String(sec?.is_published??true);
+     const saveSec=el('button',{type:'button',class:'portal-button'},'Save '+label);
+     if(!admin){body.disabled=true;vis.disabled=true;saveSec.hidden=true}
+     saveSec.onclick=async()=>{
+       const payload={project_id:p.id,section_key:key,title:label,body:body.value,is_published:vis.value==='true',sort_order:sectionDefs.findIndex(x=>x[0]===key),updated_at:new Date().toISOString()};
+       const {error}=await db.from('project_sections').upsert(payload,{onConflict:'project_id,section_key'});
+       if(error)say('Section save failed: '+error.message,true);else say(label+' saved.');
+     };
+     wrap.append(el('label',{class:'portal-label'},'Content'),body,el('label',{class:'portal-label'},'Visibility'),vis,saveSec);detail.append(wrap);
+   }
+ }
+ document.getElementById('create-project').onclick=async()=>{
+   const name=document.getElementById('new-name').value.trim(), num=document.getElementById('new-number').value;
+   if(!name){say('Enter a project name first.',true);return}
+   const slug=(name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project')+'-'+Date.now().toString(36);
+   const {data,error}=await db.from('projects').insert({name,slug,project_number:num?Number(num):null,summary:'',is_published:true,sort_order:projects.length}).select().single();
+   if(error){say('Project creation failed: '+error.message,true);return}
+   document.getElementById('new-name').value='';document.getElementById('new-number').value='';say('Project created.');await loadProjects();await openProject(data);
+ };
+ await loadProjects();
+})();
+</script>
+</body></html>
