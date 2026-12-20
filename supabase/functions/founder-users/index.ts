@@ -1,11 +1,14 @@
 // Haley Logistics Co. — Founder-only participant administration.
 // Deploy as a Supabase Edge Function named "founder-users".
-// Required function secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
+// Supabase injects SUPABASE_URL and SUPABASE_SECRET_KEYS in hosted Edge Functions.
 // The service-role key must never be placed in browser code or Git.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+const allowedOrigins = new Set([
+  "https://v2-development.haley-logistics-website.pages.dev",
+]);
+const corsHeaders = (origin: string | null) => ({
+  "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://v2-development.haley-logistics-website.pages.dev",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
@@ -13,22 +16,30 @@ const corsHeaders = {
 function respond(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeaders(null), "Content-Type": "application/json" },
   });
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const origin = req.headers.get("Origin");
+  const headers = corsHeaders(origin);
+  if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "POST") return respond({ error: "Method not allowed." }, 405);
 
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) return respond({ error: "Sign-in required." }, 401);
 
   const url = Deno.env.get("SUPABASE_URL");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !serviceKey) return respond({ error: "Server configuration is incomplete." }, 500);
+  let secretKey = "";
+  try {
+    const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    secretKey = secretKeys.default ?? "";
+  } catch {
+    return respond({ error: "Server secret-key configuration is invalid." }, 500);
+  }
+  if (!url || !secretKey) return respond({ error: "Supabase project secret key is unavailable to this function." }, 500);
 
-  const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const admin = createClient(url, secretKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const token = authHeader.slice("Bearer ".length);
   const { data: callerData, error: callerError } = await admin.auth.getUser(token);
   if (callerError || !callerData.user || callerData.user.app_metadata?.role !== "founder_admin") {
@@ -64,7 +75,7 @@ Deno.serve(async (req) => {
     const { data, error } = await admin.auth.admin.generateLink({
       type: "invite",
       email,
-      options: { redirectTo: Deno.env.get("INVITE_REDIRECT_URL") ?? undefined },
+      options: { redirectTo: "https://v2-development.haley-logistics-website.pages.dev/personnel-access.html" },
     });
     if (error) return respond({ error: error.message }, 400);
     // Return the generated link to the authenticated Founder for manual delivery from personal email.
