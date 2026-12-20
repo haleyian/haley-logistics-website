@@ -1,0 +1,51 @@
+# Personnel Access V1 — implementation notes
+
+This branch is the development copy. The public production branch is not changed.
+
+## V1 scope
+
+- Invitation-only individual accounts; Founder is the only inviter.
+- Participants set their password from the invitation and can request password resets.
+- Authenticated participants can see all published projects and all four sections by default:
+  - Project information (database key: `overview`)
+  - Itinerary
+  - Documents
+  - Gallery
+- Founder can suspend or deactivate accounts.
+- No participant uploads in V1. Upload, approval, and auto-approval workflows are deliberately out of scope.
+
+## Proposed $0 architecture
+
+- Cloudflare Pages for the existing website and portal front end.
+- Supabase Free for authentication, Postgres, and (if needed later) private file storage.
+- Supabase Row Level Security (RLS) is the security boundary. Hiding links in the browser is not access control.
+- No service-role/secret key may ever be placed in browser code or committed to this repository.
+
+## Free-plan caveats verified 20 Dec 2026
+
+- Supabase Free is $0/month within its quotas, but projects may pause after one week of inactivity.
+- The Free plan currently includes 500 MB database, 1 GB file storage, 5 GB egress and 50,000 monthly active users.
+- Supabase's built-in email sender only sends to addresses belonging to the Supabase organization and is limited to 2 emails/hour. Real participant invitations and password resets require custom SMTP or an Auth email hook. We will not assume that email delivery is solved merely by enabling Supabase Auth.
+- No paid plan, add-on, email provider or subscription is authorized.
+
+## Database foundation
+
+Apply `supabase/migrations/0001_personnel_access.sql` only to a new, dedicated V2 Supabase project after reviewing it. It creates project and section records plus optional per-user overrides. With no override row, an authenticated participant has access; an explicit false override restricts access. Founder administration is recognized only from the trusted JWT `app_metadata.role = founder_admin`, never from user-editable metadata.
+
+This migration is a foundation, not a complete portal. It does not yet create a Founder account, send invitations, suspend users, or build the front end. Those require a server-side admin operation and a configured Supabase project. Do not deploy a client-only mock login as if it were secure.
+
+## Setup still required
+
+1. Create a Supabase account and a dedicated project on the Free plan.
+2. Keep billing on Free; do not add a card or enable paid add-ons unless separately approved.
+3. Configure a real email delivery method before inviting non-team participants.
+4. Set the project URL and publishable key as public front-end configuration. Keep all secret keys server-side in Cloudflare Pages environment variables.
+5. Create the Founder account and assign the trusted `founder_admin` app metadata using a server-side/admin process.
+6. Apply the migration and test RLS with a Founder account and at least two participant accounts before adding private project material.
+
+## Safety / release rules
+
+- Work only on `v2-development`.
+- Do not change or merge into `public-homepage-direction`.
+- Do not put private files or participant data in the public repository or public static assets.
+- Do not claim the portal is secure or production-ready until authentication, invitation, password reset, account suspension/deactivation, and RLS tests pass.
