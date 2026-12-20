@@ -139,16 +139,13 @@
        if(missing.length){say('Import stopped: package is missing '+missing.join(', ')+'.',true);return}
        importButton.disabled=true; say('Importing project content…');
        try{
-         if(typeof pkg.summary==='string'){
-           const {error}=await db.from('projects').update({summary:pkg.summary,updated_at:new Date().toISOString()}).eq('id',p.id);
-           if(error)throw error;
-         }
-         for(const [index,key] of allowed.entries()){
-           const labels={overview:'Project Information',itinerary:'Itinerary',documents:'Documents',gallery:'Gallery'};
-           const {error}=await db.from('project_sections').upsert({project_id:p.id,section_key:key,title:labels[key],body:pkg.sections[key],is_published:true,sort_order:index,updated_at:new Date().toISOString()},{onConflict:'project_id,section_key'});
-           if(error)throw error;
-         }
-         say('Project content imported. Review the sections below before publishing or sharing the project.');
+         const {error}=await db.rpc('import_project_content',{
+           target_project_id:p.id,
+           target_summary:typeof pkg.summary==='string'?pkg.summary:null,
+           section_content:pkg.sections
+         });
+         if(error)throw error;
+         say('Project content imported in one database transaction. Review the sections below before publishing or sharing the project.');
          await openProject(p);
        }catch(error){say('Import did not finish: '+(error.message||'database error')+'. Check the project sections before trying again.',true)}
        finally{importButton.disabled=false}
@@ -190,7 +187,7 @@
    const name=document.getElementById('new-name').value.trim(), num=document.getElementById('new-number').value;
    if(!name){say('Enter a project name first.',true);return}
    const slug=(name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project')+'-'+Date.now().toString(36);
-   const {data,error}=await db.from('projects').insert({name,slug,project_number:num?Number(num):null,summary:'',is_published:true,sort_order:projects.length}).select().single();
+   const {data,error}=await db.from('projects').insert({name,slug,project_number:num?Number(num):null,summary:'',is_published:false,sort_order:projects.length}).select().single();
    if(error){say('Project creation failed: '+error.message,true);return}
    document.getElementById('new-name').value='';document.getElementById('new-number').value='';say('Project created.');await loadProjects();await openProject(data);
  };
