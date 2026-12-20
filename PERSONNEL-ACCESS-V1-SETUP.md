@@ -30,7 +30,7 @@ This branch is the development copy. The public production branch is not changed
 
 ## Database foundation
 
-Apply `supabase/migrations/0001_personnel_access.sql` only to a new, dedicated V2 Supabase project after reviewing it. It creates project and section records plus optional per-user overrides. With no override row, an authenticated participant has access; an explicit false override restricts access. Founder administration is recognized only from the trusted JWT `app_metadata.role = founder_admin`, never from user-editable metadata.
+Apply `supabase/migrations/0001_personnel_access.sql` and then `supabase/migrations/0002_content_import_and_function_grants.sql` to the dedicated V2 Supabase project after reviewing them. It creates project and section records plus optional per-user overrides. With no override row, an authenticated participant has access; an explicit false override restricts access. Founder administration is recognized only from the trusted JWT `app_metadata.role = founder_admin`, never from user-editable metadata.
 
 This migration is a foundation, not a complete portal. It does not yet create a Founder account, send invitations, suspend users, or build the front end. Those require a server-side admin operation and a configured Supabase project. Do not deploy a client-only mock login as if it were secure.
 
@@ -41,7 +41,7 @@ This migration is a foundation, not a complete portal. It does not yet create a 
 3. Configure a real email delivery method before inviting non-team participants.
 4. Set the project URL and publishable key as public front-end configuration. Keep all secret keys server-side in Cloudflare Pages environment variables.
 5. Create the Founder account and assign the trusted `founder_admin` app metadata using a server-side/admin process.
-6. Apply the migration and test RLS with a Founder account and at least two participant accounts before adding private project material.
+6. Apply migrations `0001_personnel_access.sql` and `0002_content_import_and_function_grants.sql`, then test RLS with a Founder account and at least two participant accounts before adding private project material.
 
 ## Safety / release rules
 
@@ -79,3 +79,12 @@ The source being committed does not mean the function is deployed or that partic
 - The Personnel Access page now includes a first-password form for invitation links and a password-update form for recovery links.
 - These flows are committed source code only. The Edge Function is not deployed and live email delivery / end-to-end account flows have not been verified.
 - Password-reset email delivery still depends on a working Supabase Auth email sender. Manual invitation email does not provide password-reset email delivery. Do not invite real participants until this is resolved and tested.
+
+
+## Additional implementation safeguards
+
+- New projects created in the dashboard default to Draft so a new entry is not exposed to participants before review.
+- Complete project packages are imported through the `import_project_content` database function in migration 0002. The summary and four sections update in one transaction, avoiding a partially imported project if one section fails.
+- Migration 0002 limits execution of access helper functions to authenticated users.
+- Participant administration now paginates through account listings and refuses to suspend, reactivate, or delete any Founder administrator account.
+- Participant dashboard content is rendered as read-only text. Sections hidden by RLS are not displayed.
