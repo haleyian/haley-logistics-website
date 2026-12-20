@@ -50,7 +50,11 @@
    projects.forEach(p=>{const b=el('button',{type:'button',class:'project-choice'+(selected?.id===p.id?' active':'')},(p.project_number?'PROJECT '+String(p.project_number).padStart(3,'0')+' — ':'')+p.name);b.append(el('small',{},p.is_published?'Published':'Draft'));b.onclick=()=>openProject(p);list.append(b)});
  }
  async function openProject(p){
-   selected=p;await loadProjects();detail.replaceChildren();
+   selected=p;await loadProjects();
+   const {data:sections,error:sectionError}=await db.from('project_sections').select('*').eq('project_id',p.id).order('sort_order');
+   if(sectionError){say('Unable to load project sections: '+sectionError.message,true);return}
+   p.sections=sections||[];
+   detail.replaceChildren();
    const title=el('h2',{},'Project Settings');
    detail.append(title);
    const form=el('div',{class:'portal-form-grid'});
