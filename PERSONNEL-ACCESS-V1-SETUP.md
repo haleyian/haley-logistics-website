@@ -49,3 +49,24 @@ This migration is a foundation, not a complete portal. It does not yet create a 
 - Do not change or merge into `public-homepage-direction`.
 - Do not put private files or participant data in the public repository or public static assets.
 - Do not claim the portal is secure or production-ready until authentication, invitation, password reset, account suspension/deactivation, and RLS tests pass.
+
+
+## Founder participant administration function
+
+Source is in `supabase/functions/founder-users/index.ts`. It is deliberately server-side because account creation, suspension, reactivation, and deletion require the Supabase service-role key.
+
+Supported actions:
+- `list`: list up to 200 accounts and basic account status.
+- `invite`: generate a one-time invitation link for the Founder to copy into a manually composed email from the Founder's personal email account. The function does not send email.
+- `suspend`: block sign-in using a long Supabase ban duration.
+- `reactivate`: remove the ban.
+- `deactivate`: delete the participant Auth user. This is destructive and should be used only when account removal is intended.
+
+Deployment requirements (not yet completed):
+1. Deploy the function as `founder-users` to the dedicated Supabase project.
+2. Set server-side secrets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; never commit these values or expose them in browser code.
+3. Set `INVITE_REDIRECT_URL` to the V2 preview's approved post-invitation destination.
+4. Keep JWT verification enabled. The function additionally verifies the caller's current user record and trusted `app_metadata.role = founder_admin`.
+5. Test invitation, first password setup, suspension, reactivation, and deletion with test participant accounts before use with real invitees.
+
+The source being committed does not mean the function is deployed or that participant administration is operational. The dashboard UI must call this function and be tested after deployment. The manual Gmail workflow remains intentional; no SMTP provider is configured.
