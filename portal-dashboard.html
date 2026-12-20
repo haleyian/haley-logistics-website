@@ -19,7 +19,17 @@
 <aside class="portal-card"><h2>Project Register</h2><div id="project-list" class="project-list"><p class="empty-note">Loading projects…</p></div><div id="create-project-wrap" hidden><div class="section-editor"><h2>New Project</h2><label class="portal-label" for="new-name">Project name</label><input class="portal-input" id="new-name" maxlength="140"><label class="portal-label" for="new-number">Project number</label><input class="portal-input" id="new-number" type="number" min="1"><button id="create-project" class="portal-button" type="button" style="margin-top:14px">Create Project</button></div></div></aside>
 <section class="portal-card"><div id="project-detail"><h2>Project Information</h2><p class="empty-note">Select a project to view its information.</p></div></section>
 </div></div>
-<p id="portal-status" class="portal-status" role="status" aria-live="polite"></p>
+<section id="participant-admin" class="portal-card" style="margin-top:28px" hidden>
+ <h2>Personnel Administration</h2>
+ <p class="empty-note">Invitation-only access. Invitation links are generated here for the Founder to send manually by email.</p>
+ <div class="portal-form-grid">
+  <div><label class="portal-label" for="invite-email">Participant email</label><input class="portal-input" id="invite-email" type="email" autocomplete="off" placeholder="participant@example.com"></div>
+  <div style="align-self:end"><button id="invite-participant" class="portal-button" type="button">Generate Invitation</button></div>
+ </div>
+ <div id="invite-result" hidden style="margin-top:16px"><label class="portal-label" for="invite-link">Invitation link — copy into your personal email</label><textarea id="invite-link" class="portal-textarea" readonly></textarea><button id="copy-invite" class="portal-button secondary" type="button" style="margin-top:10px">Copy Invitation Link</button></div>
+ <div class="section-editor"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Participant Accounts</h2><button id="refresh-users" class="portal-button secondary" type="button">Refresh List</button></div><div id="participant-list" class="project-list" style="margin-top:16px"><p class="empty-note">Loading accounts…</p></div></div>
+</section>
+
 </main>
 <footer class="site-footer"><div class="shell footer-inner"><span>HALEY LOGISTICS CO.</span><span>Planning Ahead. Explaining Later.</span></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
@@ -37,7 +47,59 @@
  if(adminError){say('Could not verify account permissions. Please contact the Founder.',true);return}
  const admin=!!isAdmin;
  document.getElementById('create-project-wrap').hidden=!admin;
+ const adminPanel=document.getElementById('participant-admin');
+ adminPanel.hidden=!admin;
  content.hidden=false;
+ if(admin) setupParticipantAdmin();
+ async function setupParticipantAdmin(){
+   const rows=document.getElementById('participant-list');
+   async function callAdmin(action,extra={}){
+     const {data,error}=await db.functions.invoke('founder-users',{body:{action,...extra}});
+     if(error) throw new Error(error.message||'Administration request failed.');
+     if(data?.error) throw new Error(data.error);
+     return data;
+   }
+   async function loadUsers(){
+     rows.replaceChildren(el('p',{class:'empty-note'},'Loading accounts…'));
+     try{
+       const result=await callAdmin('list'); rows.replaceChildren();
+       if(!result.users?.length){rows.append(el('p',{class:'empty-note'},'No participant accounts found.'));return}
+       result.users.forEach(user=>{
+         const row=el('div',{style:'border:1px solid var(--line);padding:14px;margin-bottom:8px'});
+         const heading=el('strong',{},user.email||'Email unavailable');
+         const meta=el('small',{},'Created '+new Date(user.created_at).toLocaleDateString()+' · '+(user.suspended?'Suspended':user.email_confirmed?'Active':'Invitation pending'));
+         meta.style.display='block';meta.style.margin='5px 0 10px';meta.style.color='var(--muted)';
+         row.append(heading,meta);
+         if(user.role!=='founder_admin'){
+           const action=el('button',{type:'button',class:'portal-button secondary'},user.suspended?'Reactivate':'Suspend');
+           action.onclick=async()=>{if(!confirm((user.suspended?'Reactivate':'Suspend')+' '+user.email+'?'))return;action.disabled=true;try{await callAdmin(user.suspended?'reactivate':'suspend',{user_id:user.id});say('Account updated.');await loadUsers()}catch(e){say(e.message,true);action.disabled=false}};
+           const remove=el('button',{type:'button',class:'portal-button secondary'},'Deactivate');
+           remove.style.marginLeft='8px';
+           remove.onclick=async()=>{if(!confirm('Permanently deactivate and delete '+user.email+'? This cannot be undone.'))return;remove.disabled=true;try{await callAdmin('deactivate',{user_id:user.id});say('Account deactivated.');await loadUsers()}catch(e){say(e.message,true);remove.disabled=false}};
+           row.append(action,remove);
+         } else {
+           row.append(el('small',{},'Founder administrator'));
+         }
+         rows.append(row);
+       });
+     }catch(e){rows.replaceChildren(el('p',{class:'empty-note'},e.message));say('Could not load participant accounts: '+e.message,true)}
+   }
+   document.getElementById('invite-participant').onclick=async()=>{
+     const button=document.getElementById('invite-participant'),email=document.getElementById('invite-email').value.trim();
+     if(!email){say('Enter the participant email address first.',true);return}
+     button.disabled=true;
+     try{const result=await callAdmin('invite',{email});document.getElementById('invite-link').value=result.action_link;document.getElementById('invite-result').hidden=false;say('Invitation link generated. Send it privately from your personal email.');}
+     catch(e){say('Could not generate invitation: '+e.message,true)}
+     finally{button.disabled=false}
+   };
+   document.getElementById('copy-invite').onclick=async()=>{
+     const field=document.getElementById('invite-link');
+     try{await navigator.clipboard.writeText(field.value);say('Invitation link copied.');}
+     catch(e){field.focus();field.select();say('Select and copy the invitation link manually.')}
+   };
+   document.getElementById('refresh-users').onclick=loadUsers;
+   await loadUsers();
+ }
  const list=document.getElementById('project-list'), detail=document.getElementById('project-detail');
  const sectionDefs=[['overview','Project Information'],['itinerary','Itinerary'],['documents','Documents'],['gallery','Gallery']];
  let selected=null, projects=[];
