@@ -1,4 +1,96 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Personnel Access | Haley Logistics Co.</title><link rel="icon" type="image/svg+xml" href="favicon.svg?v=1"><link rel="stylesheet" href="styles.css?v=final-review-2"></head>
-<body><header class="site-header"><div class="shell header-main"><a class="brand" href="index.html"><span class="monogram">HL</span><span class="brand-divider"></span><span class="brand-name">HALEY LOGISTICS CO.<small>PRIVATE OPERATIONS</small></span></a><div class="header-tagline"><span class="tagline-mark">∕∕</span><span>Planning What the Founder Wants Since 2021.</span></div></div><div class="nav-rule"><div class="shell nav-container"><details class="mobile-menu"><summary aria-label="Open navigation menu"><span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></summary><div class="mobile-menu-panel"><nav aria-label="Mobile navigation"><a href="index.html">Home</a><a href="projects.html">Project Register</a><a href="reports.html">Field Reports</a><a href="information.html">Corporate Information</a><div class="menu-subnav" aria-label="Corporate pages"><a href="about-founder.html">The Founder</a><a href="participant-application.html">Participant Application</a></div><div class="menu-divider"></div><a class="personnel-link active" href="personnel-access.html">Personnel Access</a></nav></div></details><nav class="primary-nav" aria-label="Primary navigation"><a href="index.html">Home</a><a href="projects.html">Project Register</a><a href="reports.html">Field Reports</a><a href="information.html">Corporate Information</a><a class="personnel-link active" href="personnel-access.html">⌑ Personnel Access</a></nav></div></div></header><main class="shell"><section class="page-intro personnel-page-copy"><p class="small-label">RESTRICTED AREA / AUTHORIZED PERSONNEL</p><h1>Personnel Access</h1><div class="restricted-line"><span class="lock-mark">⌑</span><span>Access Restricted</span></div><p class="lead">Access to private project materials is provided directly to authorized participants.</p></section></main><footer class="site-footer"><div class="shell footer-inner"><span>HALEY LOGISTICS CO.</span><span>Planning Ahead. Explaining Later.</span></div></footer></body></html>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Personnel Access | Haley Logistics Co.</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
+<link rel="stylesheet" href="styles.css?v=final-review-2">
+<style>
+.auth-panel{max-width:560px;margin:38px 0 88px;padding:30px;border:1px solid var(--line);background:rgba(255,255,255,.42)}
+.auth-panel h2{font:700 18px/1.35 var(--sans);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.auth-panel p{color:var(--muted);margin:0 0 22px}
+.auth-panel label{display:block;margin:16px 0 6px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.auth-panel input{width:100%;padding:13px 14px;border:1px solid var(--line);background:#fff;color:var(--ink);font:16px var(--sans)}
+.auth-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+.auth-button{border:0;background:var(--ink);color:#fff;padding:13px 20px;font:700 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.auth-button.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.auth-button:disabled{opacity:.55;cursor:wait}
+.auth-status{min-height:26px;margin-top:18px!important;font-size:13px}
+.auth-status.error{color:#a33}.auth-status.success{color:#286344}
+.auth-account{padding:20px 0 0;border-top:1px solid var(--line);margin-top:22px}
+@media(max-width:600px){.auth-panel{padding:22px;margin-bottom:60px}}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="shell header-main"><a class="brand" href="index.html"><span class="monogram">HL</span><span class="brand-divider"></span><span class="brand-name">HALEY LOGISTICS CO.<small>PRIVATE OPERATIONS</small></span></a><div class="header-tagline"><span class="tagline-mark">∕∕</span><span>Planning What the Founder Wants Since 2021.</span></div></div><div class="nav-rule"><div class="shell nav-container"><details class="mobile-menu"><summary aria-label="Open navigation menu"><span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></summary><div class="mobile-menu-panel"><nav aria-label="Mobile navigation"><a href="index.html">Home</a><a href="projects.html">Project Register</a><a href="reports.html">Field Reports</a><a href="information.html">Corporate Information</a><div class="menu-subnav" aria-label="Corporate pages"><a href="about-founder.html">The Founder</a><a href="participant-application.html">Participant Application</a></div><div class="menu-divider"></div><a class="personnel-link active" href="personnel-access.html">Personnel Access</a></nav></div></details><nav class="primary-nav" aria-label="Primary navigation"><a href="index.html">Home</a><a href="projects.html">Project Register</a><a href="reports.html">Field Reports</a><a href="information.html">Corporate Information</a><a class="personnel-link active" href="personnel-access.html">⌑ Personnel Access</a></nav></div></div></header>
+<main class="shell">
+<section class="page-intro personnel-page-copy">
+<p class="small-label">RESTRICTED AREA / AUTHORIZED PERSONNEL</p><h1>Personnel Access</h1>
+<div class="restricted-line"><span class="lock-mark">⌑</span><span>Access Restricted</span></div>
+<p class="lead">Private project materials are available only to participants invited by the Founder.</p>
+</section>
+<section class="auth-panel" aria-labelledby="auth-heading">
+<h2 id="auth-heading">Participant Sign In</h2>
+<p>Use the email address associated with your invitation. New accounts are issued by the Founder; public registration is not available.</p>
+<form id="sign-in-form">
+<label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+<div class="auth-actions"><button class="auth-button" type="submit">Sign In</button><button class="auth-button secondary" id="reset-button" type="button">Reset Password</button></div>
+</form>
+<div id="account-state" class="auth-account" hidden><strong id="signed-in-as"></strong><div class="auth-actions"><button class="auth-button secondary" id="sign-out-button" type="button">Sign Out</button></div></div>
+<p id="auth-status" class="auth-status" role="status" aria-live="polite"></p>
+</section>
+</main>
+<footer class="site-footer"><div class="shell footer-inner"><span>HALEY LOGISTICS CO.</span><span>Planning Ahead. Explaining Later.</span></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(() => {
+ const status = document.getElementById('auth-status');
+ const form = document.getElementById('sign-in-form');
+ const account = document.getElementById('account-state');
+ const reset = document.getElementById('reset-button');
+ const setStatus = (message, kind='') => { status.textContent = message; status.className = 'auth-status ' + kind; };
+ if (!window.supabase || !window.HALEY_SUPABASE_URL || !window.HALEY_SUPABASE_PUBLISHABLE_KEY) {
+   setStatus('Sign-in is temporarily unavailable. Please try again later.', 'error'); return;
+ }
+ const client = window.supabase.createClient(window.HALEY_SUPABASE_URL, window.HALEY_SUPABASE_PUBLISHABLE_KEY);
+ const showSession = session => {
+   const signedIn = !!session;
+   form.hidden = signedIn; account.hidden = !signedIn;
+   if (signedIn) document.getElementById('signed-in-as').textContent = 'Signed in as ' + (session.user.email || 'authorized participant');
+ };
+ client.auth.getSession().then(({data, error}) => {
+   if (error) setStatus('Unable to check your session. Please refresh and try again.', 'error');
+   showSession(data && data.session);
+ });
+ client.auth.onAuthStateChange((_event, session) => showSession(session));
+ form.addEventListener('submit', async event => {
+   event.preventDefault(); setStatus('');
+   const button = form.querySelector('button[type="submit"]'); button.disabled = true;
+   const {error} = await client.auth.signInWithPassword({
+     email: document.getElementById('email').value.trim(),
+     password: document.getElementById('password').value
+   });
+   button.disabled = false;
+   setStatus(error ? 'Sign-in failed. Check your email and password, or contact the Founder if your invitation is not active.' : 'Sign-in successful.', error ? 'error' : 'success');
+ });
+ reset.addEventListener('click', async () => {
+   const email = document.getElementById('email').value.trim();
+   if (!email) { setStatus('Enter your account email address first, then select Reset Password.', 'error'); document.getElementById('email').focus(); return; }
+   reset.disabled = true; setStatus('');
+   const {error} = await client.auth.resetPasswordForEmail(email, {redirectTo: window.location.origin + '/personnel-access.html?mode=recovery'});
+   reset.disabled = false;
+   setStatus(error ? 'Unable to send a reset request. Please try again or contact the Founder.' : 'If an account exists for that address, a password-reset email will be sent.', error ? 'error' : 'success');
+ });
+ document.getElementById('sign-out-button').addEventListener('click', async () => {
+   const {error} = await client.auth.signOut();
+   setStatus(error ? 'Unable to sign out. Please try again.' : 'You have signed out.', error ? 'error' : 'success');
+ });
+ if (new URLSearchParams(window.location.search).get('mode') === 'recovery') {
+   setStatus('Use the password-reset link from your email to return here and set a new password.');
+ }
+})();
+</script>
+</body></html>
