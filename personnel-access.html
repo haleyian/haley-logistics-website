@@ -38,6 +38,11 @@
 <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
 <div class="auth-actions"><button class="auth-button" type="submit">Sign In</button><button class="auth-button secondary" id="reset-button" type="button">Reset Password</button></div>
 </form>
+<form id="set-password-form" hidden>
+<label for="new-password">New password</label><input id="new-password" type="password" autocomplete="new-password" minlength="8" required>
+<label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+<div class="auth-actions"><button class="auth-button" type="submit">Set Password</button></div>
+</form>
 <div id="account-state" class="auth-account" hidden><strong id="signed-in-as"></strong><div class="auth-actions"><button class="auth-button secondary" id="sign-out-button" type="button">Sign Out</button></div></div>
 <p id="auth-status" class="auth-status" role="status" aria-live="polite"></p>
 </section>
@@ -47,52 +52,73 @@
 <script src="supabase-config.js"></script>
 <script>
 (() => {
- const status = document.getElementById('auth-status');
- const form = document.getElementById('sign-in-form');
- const account = document.getElementById('account-state');
- const reset = document.getElementById('reset-button');
- const setStatus = (message, kind='') => { status.textContent = message; status.className = 'auth-status ' + kind; };
- if (!window.supabase || !window.HALEY_SUPABASE_URL || !window.HALEY_SUPABASE_PUBLISHABLE_KEY) {
-   setStatus('Sign-in is temporarily unavailable. Please try again later.', 'error'); return;
- }
- const client = window.supabase.createClient(window.HALEY_SUPABASE_URL, window.HALEY_SUPABASE_PUBLISHABLE_KEY);
- const showSession = session => {
-   if (session) {
-     window.location.replace('portal-dashboard.html');
-     return;
-   }
-   form.hidden = false; account.hidden = true;
+ const status=document.getElementById('auth-status');
+ const form=document.getElementById('sign-in-form');
+ const setForm=document.getElementById('set-password-form');
+ const account=document.getElementById('account-state');
+ const reset=document.getElementById('reset-button');
+ const params=new URLSearchParams(window.location.search);
+ const hash=new URLSearchParams(window.location.hash.replace(/^#/,''));
+ let passwordSetup=params.get('mode')==='recovery'||['invite','recovery','magiclink'].includes(hash.get('type'));
+ const setStatus=(message,kind='')=>{status.textContent=message;status.className='auth-status '+kind};
+ const showPasswordSetup=()=>{
+   passwordSetup=true;form.hidden=true;setForm.hidden=false;account.hidden=true;
+   document.getElementById('auth-heading').textContent='Set Your Password';
+   setStatus('Choose a password to activate your personnel account.');
  };
- client.auth.getSession().then(({data, error}) => {
-   if (error) setStatus('Unable to check your session. Please refresh and try again.', 'error');
-   showSession(data && data.session);
+ if(!window.supabase||!window.HALEY_SUPABASE_URL||!window.HALEY_SUPABASE_PUBLISHABLE_KEY){setStatus('Sign-in is temporarily unavailable. Please try again later.','error');return}
+ const client=window.supabase.createClient(window.HALEY_SUPABASE_URL,window.HALEY_SUPABASE_PUBLISHABLE_KEY);
+ const showSession=session=>{
+   if(passwordSetup){showPasswordSetup();return}
+   if(session){window.location.replace('portal-dashboard.html');return}
+   form.hidden=false;setForm.hidden=true;account.hidden=true;
+ };
+ client.auth.getSession().then(({data,error})=>{
+   if(error){setStatus('Unable to check your session. Please refresh and try again.','error');return}
+   showSession(data?.session);
+   if(passwordSetup&&!data?.session)setStatus('This password link is invalid or expired. Request a new password-reset link or contact the Founder.','error');
  });
- client.auth.onAuthStateChange((_event, session) => showSession(session));
- form.addEventListener('submit', async event => {
-   event.preventDefault(); setStatus('');
-   const button = form.querySelector('button[type="submit"]'); button.disabled = true;
-   const {error} = await client.auth.signInWithPassword({
-     email: document.getElementById('email').value.trim(),
-     password: document.getElementById('password').value
-   });
-   button.disabled = false;
-   setStatus(error ? 'Sign-in failed. Check your email and password, or contact the Founder if your invitation is not active.' : 'Sign-in successful.', error ? 'error' : 'success');
+ client.auth.onAuthStateChange((event,session)=>{
+   if(event==='PASSWORD_RECOVERY'||passwordSetup){showPasswordSetup();return}
+   if(session)showSession(session);
  });
- reset.addEventListener('click', async () => {
-   const email = document.getElementById('email').value.trim();
-   if (!email) { setStatus('Enter your account email address first, then select Reset Password.', 'error'); document.getElementById('email').focus(); return; }
-   reset.disabled = true; setStatus('');
-   const {error} = await client.auth.resetPasswordForEmail(email, {redirectTo: window.location.origin + '/personnel-access.html?mode=recovery'});
-   reset.disabled = false;
-   setStatus(error ? 'Unable to send a reset request. Please try again or contact the Founder.' : 'If an account exists for that address, a password-reset email will be sent.', error ? 'error' : 'success');
+ form.addEventListener('submit',async event=>{
+   event.preventDefault();setStatus('');
+   const button=form.querySelector('button[type="submit"]');button.disabled=true;
+   const {error}=await client.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});
+   button.disabled=false;
+   setStatus(error?'Sign-in failed. Check your email and password, or contact the Founder if your invitation is not active.':'Sign-in successful.',error?'error':'success');
  });
- document.getElementById('sign-out-button').addEventListener('click', async () => {
-   const {error} = await client.auth.signOut();
-   setStatus(error ? 'Unable to sign out. Please try again.' : 'You have signed out.', error ? 'error' : 'success');
+ setForm.addEventListener('submit',async event=>{
+   event.preventDefault();
+   const password=document.getElementById('new-password').value;
+   const confirmPassword=document.getElementById('confirm-password').value;
+   if(password.length<8){setStatus('Use a password with at least 8 characters.','error');return}
+   if(password!==confirmPassword){setStatus('The passwords do not match.','error');return}
+   const button=setForm.querySelector('button[type="submit"]');button.disabled=true;setStatus('');
+   try{
+     const {data:{session}}=await client.auth.getSession();
+     if(!session)throw new Error('Your invitation or reset link is invalid or expired. Request a new link.');
+     const {error}=await client.auth.updateUser({password});
+     if(error)throw error;
+     setStatus('Password saved. Opening your personnel dashboard…','success');
+     window.location.replace('portal-dashboard.html');
+   }catch(error){setStatus(error.message||'Unable to save your password. Please request a new link.','error')}
+   finally{button.disabled=false}
  });
- if (new URLSearchParams(window.location.search).get('mode') === 'recovery') {
-   setStatus('Use the password-reset link from your email to return here and set a new password.');
- }
+ reset.addEventListener('click',async()=>{
+   const email=document.getElementById('email').value.trim();
+   if(!email){setStatus('Enter your account email address first, then select Reset Password.','error');document.getElementById('email').focus();return}
+   reset.disabled=true;setStatus('');
+   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/personnel-access.html?mode=recovery'});
+   reset.disabled=false;
+   setStatus(error?'Unable to send a reset request. Please try again or contact the Founder.':'If an account exists for that address, a password-reset email will be sent.',error?'error':'success');
+ });
+ document.getElementById('sign-out-button').addEventListener('click',async()=>{
+   const {error}=await client.auth.signOut();
+   setStatus(error?'Unable to sign out. Please try again.':'You have signed out.',error?'error':'success');
+ });
+ if(passwordSetup)showPasswordSetup();
 })();
-</script>
+</script>>
 </body></html>
