@@ -117,8 +117,9 @@
    if(sectionError){say('Unable to load project sections: '+sectionError.message,true);return}
    p.sections=sections||[];
    detail.replaceChildren();
-   const title=el('h2',{},'Project Settings');
+   const title=el('h2',{},admin?'Project Settings':(p.project_number?'Project '+String(p.project_number).padStart(3,'0')+' — ':'')+p.name);
    detail.append(title);
+   if(!admin&&p.summary){const summaryView=el('p',{},p.summary);summaryView.style.cssText='white-space:pre-wrap;line-height:1.7;color:var(--muted)';detail.append(summaryView)}
    if(admin){
      const importer=el('div',{class:'section-editor'});
      importer.append(el('h2',{},'Bulk Content Import'));
@@ -167,11 +168,16 @@
    detail.append(form,save);
    for(const [key,label] of sectionDefs){
      const sec=(p.sections||[]).find(s=>s.section_key===key);
+     if(!admin&&!sec)continue;
      const wrap=el('div',{class:'section-editor'});wrap.append(el('h2',{},label));
+     if(!admin){
+       const bodyView=el('div',{class:'project-section-content'},sec.body||'No information has been added to this section yet.');
+       bodyView.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;color:var(--ink);font-size:15px';
+       wrap.append(bodyView);detail.append(wrap);continue;
+     }
      const body=el('textarea',{class:'portal-textarea','aria-label':label+' content'});body.value=sec?.body||'';
      const vis=el('select',{class:'portal-select'});[['true','Published'],['false','Draft']].forEach(([v,t])=>vis.append(el('option',{value:v},t)));vis.value=String(sec?.is_published??true);
      const saveSec=el('button',{type:'button',class:'portal-button'},'Save '+label);
-     if(!admin){body.disabled=true;vis.disabled=true;saveSec.hidden=true}
      saveSec.onclick=async()=>{
        const payload={project_id:p.id,section_key:key,title:label,body:body.value,is_published:vis.value==='true',sort_order:sectionDefs.findIndex(x=>x[0]===key),updated_at:new Date().toISOString()};
        const {error}=await db.from('project_sections').upsert(payload,{onConflict:'project_id,section_key'});
