@@ -57,6 +57,41 @@
    detail.replaceChildren();
    const title=el('h2',{},'Project Settings');
    detail.append(title);
+   if(admin){
+     const importer=el('div',{class:'section-editor'});
+     importer.append(el('h2',{},'Bulk Content Import'));
+     importer.append(el('p',{class:'empty-note'},'Paste the complete project content package prepared in ChatGPT. This updates the summary and all four project sections in one operation.'));
+     const importBox=el('textarea',{class:'portal-textarea','aria-label':'Complete project content package',placeholder:'Paste project JSON here…'});
+     importBox.style.minHeight='220px';
+     const importButton=el('button',{type:'button',class:'portal-button'},'Import Project Content');
+     importButton.style.marginTop='12px';
+     importButton.onclick=async()=>{
+       let pkg;
+       try{pkg=JSON.parse(importBox.value)}catch(e){say('Import stopped: the content package is not valid JSON.',true);return}
+       if(!pkg||typeof pkg!=='object'||Array.isArray(pkg)||!pkg.sections||typeof pkg.sections!=='object'){say('Import stopped: the package must contain a sections object.',true);return}
+       const allowed=['overview','itinerary','documents','gallery'];
+       for(const key of allowed){if(pkg.sections[key]!==undefined&&typeof pkg.sections[key]!=='string'){say('Import stopped: each section must be plain text.',true);return}}
+       if(pkg.summary!==undefined&&typeof pkg.summary!=='string'){say('Import stopped: summary must be plain text.',true);return}
+       const missing=allowed.filter(key=>typeof pkg.sections[key]!=='string');
+       if(missing.length){say('Import stopped: package is missing '+missing.join(', ')+'.',true);return}
+       importButton.disabled=true; say('Importing project content…');
+       try{
+         if(typeof pkg.summary==='string'){
+           const {error}=await db.from('projects').update({summary:pkg.summary,updated_at:new Date().toISOString()}).eq('id',p.id);
+           if(error)throw error;
+         }
+         for(const [index,key] of allowed.entries()){
+           const labels={overview:'Project Information',itinerary:'Itinerary',documents:'Documents',gallery:'Gallery'};
+           const {error}=await db.from('project_sections').upsert({project_id:p.id,section_key:key,title:labels[key],body:pkg.sections[key],is_published:true,sort_order:index,updated_at:new Date().toISOString()},{onConflict:'project_id,section_key'});
+           if(error)throw error;
+         }
+         say('Project content imported. Review the sections below before publishing or sharing the project.');
+         await openProject(p);
+       }catch(error){say('Import did not finish: '+(error.message||'database error')+'. Check the project sections before trying again.',true)}
+       finally{importButton.disabled=false}
+     };
+     importer.append(importBox,importButton);detail.append(importer);
+   }
    const form=el('div',{class:'portal-form-grid'});
    const name=el('input',{class:'portal-input',value:p.name,maxlength:'140'});
    const number=el('input',{class:'portal-input',type:'number',min:'1',value:p.project_number??''});
