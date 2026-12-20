@@ -465,3 +465,14 @@ h1, h2 { margin: 0; font-weight: 400; }
 }
 
 
+
+
+/* Personnel Access editorial copy follows the serif typography of the other content pages. */
+.personnel-page-copy .lead {
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.75;
+}
+@media (max-width: 700px) {
+  .personnel-page-copy .lead { font-size: 17px; }
+}
