@@ -57,9 +57,11 @@
  }
  const client = window.supabase.createClient(window.HALEY_SUPABASE_URL, window.HALEY_SUPABASE_PUBLISHABLE_KEY);
  const showSession = session => {
-   const signedIn = !!session;
-   form.hidden = signedIn; account.hidden = !signedIn;
-   if (signedIn) document.getElementById('signed-in-as').textContent = 'Signed in as ' + (session.user.email || 'authorized participant');
+   if (session) {
+     window.location.replace('portal-dashboard.html');
+     return;
+   }
+   form.hidden = false; account.hidden = true;
  };
  client.auth.getSession().then(({data, error}) => {
    if (error) setStatus('Unable to check your session. Please refresh and try again.', 'error');
