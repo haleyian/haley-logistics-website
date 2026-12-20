@@ -39,9 +39,14 @@ Deno.serve(async (req) => {
   try { input = await req.json(); } catch { return respond({ error: "Invalid request body." }, 400); }
 
   if (input.action === "list") {
-    const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
-    if (error) return respond({ error: error.message }, 400);
-    const users = data.users.map((u) => ({
+    const allUsers = [];
+    for (let page = 1; page <= 50; page++) {
+      const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+      if (error) return respond({ error: error.message }, 400);
+      allUsers.push(...data.users);
+      if (data.users.length < 200) break;
+    }
+    const users = allUsers.map((u) => ({
       id: u.id,
       email: u.email,
       created_at: u.created_at,
@@ -70,6 +75,11 @@ Deno.serve(async (req) => {
     const userId = input.user_id;
     if (!userId) return respond({ error: "A participant account is required." }, 400);
     if (userId === callerData.user.id) return respond({ error: "The Founder account cannot be changed here." }, 400);
+    const { data: targetData, error: targetError } = await admin.auth.admin.getUserById(userId);
+    if (targetError || !targetData.user) return respond({ error: "Participant account not found." }, 404);
+    if (targetData.user.app_metadata?.role === "founder_admin") {
+      return respond({ error: "Founder administrator accounts cannot be changed through participant administration." }, 400);
+    }
     if (input.action === "deactivate") {
       const { error } = await admin.auth.admin.deleteUser(userId);
       if (error) return respond({ error: error.message }, 400);
