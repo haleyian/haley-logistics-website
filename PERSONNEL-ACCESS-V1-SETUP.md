@@ -64,10 +64,12 @@ Supported actions:
 
 Deployment requirements (not yet completed):
 1. Deploy the function as `founder-users` to the dedicated Supabase project.
-2. Set server-side secrets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; never commit these values or expose them in browser code.
-3. Set `INVITE_REDIRECT_URL` to the V2 preview's approved post-invitation destination.
-4. Keep JWT verification enabled. The function additionally verifies the caller's current user record and trusted `app_metadata.role = founder_admin`.
-5. Test invitation, first password setup, suspension, reactivation, and deletion with test participant accounts before use with real invitees.
+2. Supabase automatically provides `SUPABASE_URL` and `SUPABASE_SECRET_KEYS` to hosted Edge Functions. The function reads the `default` secret key from that injected JSON dictionary. Do not copy a secret key into Git or browser code, and do not create a custom secret with a `SUPABASE_` prefix.
+3. The invitation redirect is set to the V2 preview Personnel Access page. Add the exact URL `https://v2-development.haley-logistics-website.pages.dev/personnel-access.html` to Authentication > URL Configuration > Redirect URLs before sending a test invitation. Leave the production Site URL unchanged.
+4. Keep JWT verification enabled. The function also checks the caller's current user record and trusted `app_metadata.role = founder_admin`. CORS is restricted to the V2 preview origin.
+5. Test invitation, first password setup, suspension, reactivation, and deletion with disposable test accounts before use with real invitees.
+
+The function's code is not deployed yet, and account administration has not been verified end to end. Supabase's built-in email sender is restricted to organization team addresses and a low hourly limit. Because participant self-service password resets are required, a working email delivery method is still needed for reset messages to arbitrary participant addresses. Manual Gmail invitations do not solve this. Do not claim resets are operational until delivery is configured and tested.
 
 The source being committed does not mean the function is deployed or that participant administration is operational. The Founder-only dashboard panel is now wired to call this function. The function itself is not yet deployed, so account listing and actions will not work until deployment and testing are complete. The manual Gmail workflow for invitation links remains intentional; no SMTP provider is configured.
 
