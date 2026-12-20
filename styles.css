@@ -197,9 +197,19 @@ h1, h2 { margin: 0; font-weight: 400; }
   .primary-nav .personnel-link { margin-left: auto; }
 }
 @media (min-width: 901px) and (max-width: 1320px) {
-  .header-main { gap: 18px; }
-  .header-tagline { display: none; }
-  .primary-nav a { font-size: 11px; }
+  /* Keep the brand tagline visible when the full header no longer fits on one line. */
+  .header-main {
+    min-height: 0;
+    padding-block: 20px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .header-tagline {
+    display: flex;
+    font-size: 18px;
+    white-space: normal;
+  }
 }
 
 
