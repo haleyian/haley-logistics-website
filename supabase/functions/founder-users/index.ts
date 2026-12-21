@@ -11,7 +11,7 @@ const corsHeaders = (origin: string | null) => ({
   "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://v2-development.haley-logistics-website.pages.dev",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+});
 
 function respond(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
