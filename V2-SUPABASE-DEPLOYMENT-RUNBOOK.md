@@ -23,6 +23,8 @@ V2 preview: `https://v2-development.haley-logistics-website.pages.dev`
 
 Do not rerun the first migration. The second migration is intended to follow the already-applied `0001_personnel_access.sql`.
 
+A third small hardening migration has since been added: `supabase/migrations/0003_draft_by_default.sql`. After 0002 succeeds, apply 0003 the same way. It changes only the default visibility of newly inserted projects and sections to Draft; it does not change the visibility of existing rows.
+
 ## Step 2 — Allow the V2 authentication redirect
 
 1. In the V2 Supabase project, open **Authentication → URL Configuration**.
