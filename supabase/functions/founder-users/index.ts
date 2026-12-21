@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
     const { data, error } = await admin.auth.admin.generateLink({
       type: "invite",
       email,
-      options: { redirectTo: "https://v2-development.haley-logistics-website.pages.dev/personnel-access.html" },
+      options: { redirectTo: "https://v2-development.haley-logistics-website.pages.dev/personnel-access.html?mode=invite" },
     });
     if (error) return respond({ error: error.message }, 400);
     // Return the generated link to the authenticated Founder for manual delivery from personal email.
