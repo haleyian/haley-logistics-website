@@ -59,7 +59,7 @@
  const reset=document.getElementById('reset-button');
  const params=new URLSearchParams(window.location.search);
  const hash=new URLSearchParams(window.location.hash.replace(/^#/,''));
- let passwordSetup=params.get('mode')==='recovery'||['invite','recovery','magiclink'].includes(hash.get('type'));
+ let passwordSetup=['invite','recovery'].includes(params.get('mode'))||['invite','recovery','magiclink'].includes(hash.get('type'));
  const setStatus=(message,kind='')=>{status.textContent=message;status.className='auth-status '+kind};
  const showPasswordSetup=()=>{
    passwordSetup=true;form.hidden=true;setForm.hidden=false;account.hidden=true;
@@ -120,5 +120,5 @@
  });
  if(passwordSetup)showPasswordSetup();
 })();
-</script>>
+</script>
 </body></html>
