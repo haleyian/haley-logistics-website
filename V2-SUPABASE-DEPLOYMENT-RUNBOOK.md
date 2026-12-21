@@ -50,7 +50,7 @@ The function source is in GitHub at:
 3. Name the function exactly `founder-users`.
 4. Replace the starter code with the complete contents of the GitHub file above.
 5. Deploy the function.
-6. Leave **Verify JWT** enabled (the default). Do not disable it.
+6. For the current function implementation, turn **Verify JWT with legacy secret** OFF and save. The function validates the bearer token itself with Supabase Auth and checks the trusted `app_metadata.role` value. Do not turn off the function's own authentication checks or remove the Founder-role check.
 
 The function uses the project URL and secret-key environment values automatically injected by Supabase Edge Functions. It reads the `default` key from `SUPABASE_SECRET_KEYS`. Do not create or paste a custom secret for these values. Never expose the secret key.
 
@@ -65,9 +65,9 @@ Once deployed, sign in to the V2 preview as the Founder and refresh the dashboar
 
 ## Step 5 — Email limitation to resolve before real use
 
-The manual Gmail process covers sending invitation links, but it does not send self-service password-reset messages. Supabase's built-in hosted email service is limited to organization team addresses and two messages per hour. A real email delivery method is required before participants can reliably request password resets.
+The Founder successfully received a password-reset email from Supabase's built-in sender during the V2 preview test, and the link opened the password-setting screen. This confirms the flow for the Founder address only; it does not prove reliable delivery to all invited participants. Supabase's built-in hosted email service is rate-limited and intended for testing, so test delivery to a non-team participant address before relying on it for real participants.
 
-No SMTP provider is configured or authorized yet. Do not add a paid service or enable a subscription. We will decide how to handle this before inviting real participants.
+Manual Gmail remains the approved method for sending invitation links. No custom SMTP provider is configured or authorized. Do not add a paid service or enable a subscription without explicit permission.
 
 Supabase email limits:
 https://supabase.com/docs/guides/auth/testing-auth-flows
