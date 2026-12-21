@@ -25,6 +25,8 @@ Do not rerun the first migration. The second migration is intended to follow the
 
 A third small hardening migration has since been added: `supabase/migrations/0003_draft_by_default.sql`. After 0002 succeeds, apply 0003 the same way. It changes only the default visibility of newly inserted projects and sections to Draft; it does not change the visibility of existing rows.
 
+A fourth hardening migration has since been added: `supabase/migrations/0004_safe_content_import_visibility.sql`. Apply it after 0003. It makes newly imported sections Draft and preserves the existing publication state when content is re-imported, preventing an import from publishing section content accidentally.
+
 ## Step 2 — Allow the V2 authentication redirect
 
 1. In the V2 Supabase project, open **Authentication → URL Configuration**.
