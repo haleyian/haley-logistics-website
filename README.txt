@@ -1,16 +1,15 @@
-HALEY LOGISTICS CO. — WEBSITE UPDATE / PHASE 3
+HALEY LOGISTICS CO. — LEGACY WEBSITE NOTES
 
-Upload the contents of this folder to the ROOT of the existing GitHub repository.
-Keep the assets folder intact. GitHub's web uploader may flatten folders; if so,
-upload the image files from inside assets while you are viewing the assets directory.
+This file is retained only as a historical repository artifact. Its former upload
+instructions and project-status notes are obsolete and must not be used for
+deployment or as a source of current project information.
 
-Files included:
-- index.html, projects.html, project-004.html, operations.html, reports.html, information.html
-- styles.css
-- assets/ (approved brand artwork and Project 004 artwork)
+Current site structure, branch protections, deployment details, and security
+handling are documented in README.md.
 
-This update records Project 004 as Founder Approved and scheduled for May 16–27, 2027.
-It does not represent the expedition as completed. No field outcomes or photographs
-have been fabricated. The reports page is intentionally a pre-departure placeholder.
+Current branch responsibilities:
+- public-homepage-direction — approved public production website
+- v2-development — separate development branch and public preview
 
-Phase 4 updates: Project 004 objectives are Black bear, Halibut and Razor clams. Salmon has been removed. The Field Reports page now establishes the repeatable reporting structure and redaction protocol without inventing field results.
+Do not upload files manually over the production site or merge V2 changes into
+the production branch without the Founder's explicit approval.
