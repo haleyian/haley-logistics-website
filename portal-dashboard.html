@@ -109,7 +109,7 @@
    const {data,error}=await db.from('projects').select('*').order('sort_order').order('created_at');
    if(error){say('Unable to load projects: '+error.message,true);return}
    projects=data||[];list.replaceChildren();
-   if(!projects.length)list.append(el('p',{class:'empty-note'},'No projects have been published yet.'));
+   if(!projects.length)list.append(el('p',{class:'empty-note'},'No projects are available yet.'));
    projects.forEach(p=>{const b=el('button',{type:'button',class:'project-choice'+(selected?.id===p.id?' active':'')},(p.project_number?'PROJECT '+String(p.project_number).padStart(3,'0')+' — ':'')+p.name);b.append(el('small',{},p.is_published?'Published':'Draft'));b.onclick=()=>openProject(p);list.append(b)});
  }
  async function openProject(p){
