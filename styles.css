@@ -48,8 +48,8 @@ h1, h2 { margin: 0; font-weight: 400; }
 .subtle-link span { color: var(--orange); margin-left: 7px; }
 .project-list { list-style: none; padding: 0; margin: 0; }
 .project-list li { border-bottom: 1px solid var(--line); }
-.project-list li > a,
-.project-list .project-row { display: grid; grid-template-columns: 170px minmax(0, 1fr) 150px; gap: 18px; align-items: center; padding: 13px 8px; }
+.project-list li > a { display: grid; grid-template-columns: 170px minmax(0, 1fr) 150px; gap: 18px; align-items: center; padding: 13px 8px; }
+.project-list .project-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 18px; align-items: center; padding: 13px 8px; }
 .project-list li > a { transition: color .18s ease; }
 .project-list li > a:hover { color: var(--orange); }
 .project-list li > a:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
@@ -90,8 +90,8 @@ h1, h2 { margin: 0; font-weight: 400; }
   .hero-tagline { font-size: 21px; }
   .panel { padding-inline: 0; }
   .panel-heading h2 { font-size: 19px; }
-  .project-list li > a,
-  .project-list .project-row { grid-template-columns: 42px minmax(0, 1fr) 82px; gap: 8px; padding-inline: 2px; }
+  .project-list li > a { grid-template-columns: 42px minmax(0, 1fr) 82px; gap: 8px; padding-inline: 2px; }
+  .project-list .project-row { grid-template-columns: 42px minmax(0, 1fr); gap: 8px; padding-inline: 2px; }
   .project-list li span { font-size: 10px; }
   .project-list li em { font-size: 17px; }
   .project-list li small { font-size: 9px; letter-spacing: .07em; }
