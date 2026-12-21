@@ -52,14 +52,13 @@ begin
 
   insert into public.project_sections(project_id, section_key, title, body, is_published, sort_order, updated_at)
   values
-    (target_project_id, 'overview', 'Project Information', section_content ->> 'overview', true, 0, now()),
-    (target_project_id, 'itinerary', 'Itinerary', section_content ->> 'itinerary', true, 1, now()),
-    (target_project_id, 'documents', 'Documents', section_content ->> 'documents', true, 2, now()),
-    (target_project_id, 'gallery', 'Gallery', section_content ->> 'gallery', true, 3, now())
+    (target_project_id, 'overview', 'Project Information', section_content ->> 'overview', false, 0, now()),
+    (target_project_id, 'itinerary', 'Itinerary', section_content ->> 'itinerary', false, 1, now()),
+    (target_project_id, 'documents', 'Documents', section_content ->> 'documents', false, 2, now()),
+    (target_project_id, 'gallery', 'Gallery', section_content ->> 'gallery', false, 3, now())
   on conflict (project_id, section_key) do update
   set title = excluded.title,
       body = excluded.body,
-      is_published = excluded.is_published,
       sort_order = excluded.sort_order,
       updated_at = excluded.updated_at;
 end;
