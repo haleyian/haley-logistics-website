@@ -90,3 +90,8 @@ The source being committed does not mean the function is deployed or that partic
 - Migration 0002 limits execution of access helper functions to authenticated users.
 - Participant administration now paginates through account listings and refuses to suspend, reactivate, or delete any Founder administrator account.
 - Participant dashboard content is rendered as read-only text. Sections hidden by RLS are not displayed.
+
+
+## Invitation first-password routing correction
+
+The invitation generator now redirects to the V2 Personnel Access page with `?mode=invite`. This explicitly opens the first-password form after the Supabase invitation code is exchanged, including PKCE-style redirects where the URL does not contain a `type=invite` hash. The deployed Edge Function must be redeployed from the latest `v2-development` source before generating any invitations.
