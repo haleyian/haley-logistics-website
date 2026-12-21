@@ -184,7 +184,7 @@
        wrap.append(bodyView);detail.append(wrap);continue;
      }
      const body=el('textarea',{class:'portal-textarea','aria-label':label+' content'});body.value=sec?.body||'';
-     const vis=el('select',{class:'portal-select'});[['true','Published'],['false','Draft']].forEach(([v,t])=>vis.append(el('option',{value:v},t)));vis.value=String(sec?.is_published??true);
+     const vis=el('select',{class:'portal-select'});[['true','Published'],['false','Draft']].forEach(([v,t])=>vis.append(el('option',{value:v},t)));vis.value=String(sec?.is_published??false);
      const saveSec=el('button',{type:'button',class:'portal-button'},'Save '+label);
      saveSec.onclick=async()=>{
        const payload={project_id:p.id,section_key:key,title:label,body:body.value,is_published:vis.value==='true',sort_order:sectionDefs.findIndex(x=>x[0]===key),updated_at:new Date().toISOString()};
