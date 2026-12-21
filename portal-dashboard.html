@@ -55,7 +55,17 @@
    const rows=document.getElementById('participant-list');
    async function callAdmin(action,extra={}){
      const {data,error}=await db.functions.invoke('founder-users',{body:{action,...extra}});
-     if(error) throw new Error(error.message||'Administration request failed.');
+     if(error){
+       let detail=error.message||'Administration request failed.';
+       try{
+         const response=error.context;
+         if(response&&typeof response.json==='function'){
+           const payload=await response.json();
+           if(payload?.error)detail=payload.error;
+         }
+       }catch(_){}
+       throw new Error(detail);
+     }
      if(data?.error) throw new Error(data.error);
      return data;
    }
