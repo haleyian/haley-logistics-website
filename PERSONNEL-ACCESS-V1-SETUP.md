@@ -1,97 +1,104 @@
-# Personnel Access V1 — implementation notes
+# Personnel Access V1 — implementation and deployment status
 
-This branch is the development copy. The public production branch is not changed.
+This is the V2 development branch. The public production branch, `public-homepage-direction`, remains separate and unchanged.
 
 ## V1 scope
 
-- Invitation-only individual accounts; Founder is the only inviter.
-- Participants set their password from the invitation and can request password resets.
-- Authenticated participants can see all published projects and all four sections by default:
+- Invitation-only individual accounts; the Founder is the only inviter.
+- Participants set their own password from an invitation link and can request password resets.
+- At launch, authenticated participants can access all published projects and all four sections:
   - Project information (database key: `overview`)
-  - Itinerary
-  - Documents
-  - Gallery
-- Founder can suspend or deactivate accounts.
+  - Itinerary (`itinerary`)
+  - Documents (`documents`)
+  - Gallery (`gallery`)
+- Founder can suspend, reactivate, or deactivate participant accounts.
 - No participant uploads in V1. Upload, approval, and auto-approval workflows are deliberately out of scope.
+- The access model includes project-level and section-level override tables for future restrictions; no participant-specific restrictions are required at launch.
 
-## Proposed $0 architecture
+## $0 architecture and operating constraints
 
-- Cloudflare Pages for the existing website and portal front end.
-- Supabase Free for authentication, Postgres, and (if needed later) private file storage.
-- Supabase Row Level Security (RLS) is the security boundary. Hiding links in the browser is not access control.
-- No service-role/secret key may ever be placed in browser code or committed to this repository.
+- Cloudflare Pages hosts the website and portal front end.
+- Supabase Free provides authentication, Postgres, and potential future private file storage.
+- Supabase Row Level Security (RLS), not browser-side link hiding, is the data-access boundary.
+- No service-role or secret key may be placed in browser code or committed to this repository.
+- No paid plan, add-on, email provider, or subscription is authorized. Keep the project on Free unless the Founder explicitly approves a change.
 
-## Free-plan caveats verified 20 Dec 2026
+### Free-plan caveats checked 20 Dec 2026
 
-- Supabase Free is $0/month within its quotas, but projects may pause after one week of inactivity.
-- The Free plan currently includes 500 MB database, 1 GB file storage, 5 GB egress and 50,000 monthly active users.
-- Supabase's built-in email sender only sends to addresses belonging to the Supabase organization and is limited to 2 emails/hour. Real participant invitations and password resets require custom SMTP or an Auth email hook. We will not assume that email delivery is solved merely by enabling Supabase Auth.
-- No paid plan, add-on, email provider or subscription is authorized.
+Supabase Free is $0/month within its quotas, but projects may pause after one week of inactivity. The plan details and pause policy can change; check the current Supabase documentation before relying on specific limits or availability. A $0/month setup does not guarantee uninterrupted uptime.
 
-## Database foundation
+## Supabase project and migrations
 
-Apply `supabase/migrations/0001_personnel_access.sql` and then `supabase/migrations/0002_content_import_and_function_grants.sql` to the dedicated V2 Supabase project after reviewing them. It creates project and section records plus optional per-user overrides. With no override row, an authenticated participant has access; an explicit false override restricts access. Founder administration is recognized only from the trusted JWT `app_metadata.role = founder_admin`, never from user-editable metadata.
+The dedicated V2 Supabase project has been created and connected to the preview. Its project URL and publishable key are configured in the public front-end configuration. The publishable key is intended for browser use; secret/service-role keys must remain server-side.
 
-This migration is a foundation, not a complete portal. It does not yet create a Founder account, send invitations, suspend users, or build the front end. Those require a server-side admin operation and a configured Supabase project. Do not deploy a client-only mock login as if it were secure.
+The Founder account has been created and assigned trusted `app_metadata.role = founder_admin`. The role is read from trusted app metadata, not user-editable metadata.
 
-## Setup still required
+The following migrations have been run successfully in the V2 Supabase SQL Editor. Each returned “Success. No rows returned”:
 
-1. Create a Supabase account and a dedicated project on the Free plan.
-2. Keep billing on Free; do not add a card or enable paid add-ons unless separately approved.
-3. Configure a real email delivery method before inviting non-team participants.
-4. Set the project URL and publishable key as public front-end configuration. Keep all secret keys server-side in Cloudflare Pages environment variables.
-5. Create the Founder account and assign the trusted `founder_admin` app metadata using a server-side/admin process.
-6. Apply migrations `0001_personnel_access.sql` and `0002_content_import_and_function_grants.sql`, then test RLS with a Founder account and at least two participant accounts before adding private project material.
+1. `0001_personnel_access.sql` — project and section tables, access-override tables, helper functions, and RLS policies.
+2. `0002_content_import_and_function_grants.sql` — transactional project-content import function and function execute grants.
+3. `0003_draft_by_default.sql` — new projects and sections default to Draft.
+4. `0004_safe_content_import_visibility.sql` — imported sections default to Draft and re-imports preserve existing publication settings.
 
-## Safety / release rules
+With no override row, the access helper functions allow the default access path; explicit false overrides can restrict access. Participants should only see published projects and published sections permitted by RLS. Founder access is determined by the trusted role.
 
-- Work only on `v2-development`.
-- Do not change or merge into `public-homepage-direction`.
-- Do not put private files or participant data in the public repository or public static assets.
-- Do not claim the portal is secure or production-ready until authentication, invitation, password reset, account suspension/deactivation, and RLS tests pass.
+## Founder account-administration Edge Function
 
+Source: `supabase/functions/founder-users/index.ts`
 
-## Founder participant administration function
-
-Source is in `supabase/functions/founder-users/index.ts`. It is deliberately server-side because account creation, suspension, reactivation, and deletion require the Supabase service-role key.
+The `founder-users` Edge Function has been deployed to the V2 Supabase project. The Founder dashboard successfully called it to list Auth accounts, confirming that the deployed function and dashboard connection are working for that action.
 
 Supported actions:
-- `list`: list up to 200 accounts and basic account status.
-- `invite`: generate a one-time invitation link for the Founder to copy into a manually composed email from the Founder's personal email account. The function does not send email.
+- `list`: list Auth accounts, with pagination.
+- `invite`: generate an invitation link for the Founder to copy and send manually from the Founder's personal email account. The function does not send email.
 - `suspend`: block sign-in using a long Supabase ban duration.
 - `reactivate`: remove the ban.
 - `deactivate`: delete the participant Auth user. This is destructive and should be used only when account removal is intended.
 
-Deployment requirements (not yet completed):
-1. Deploy the function as `founder-users` to the dedicated Supabase project.
-2. Supabase automatically provides `SUPABASE_URL` and `SUPABASE_SECRET_KEYS` to hosted Edge Functions. The function reads the `default` secret key from that injected JSON dictionary. Do not copy a secret key into Git or browser code, and do not create a custom secret with a `SUPABASE_` prefix.
-3. The invitation redirect is set to the V2 preview Personnel Access page. Add the exact URL `https://v2-development.haley-logistics-website.pages.dev/personnel-access.html` to Authentication > URL Configuration > Redirect URLs before sending a test invitation. Leave the production Site URL unchanged.
-4. Keep JWT verification enabled. The function also checks the caller's current user record and trusted `app_metadata.role = founder_admin`. CORS is restricted to the V2 preview origin.
-5. Test invitation, first password setup, suspension, reactivation, and deletion with disposable test accounts before use with real invitees.
+The function validates the caller's bearer token and checks the current Auth user for trusted `app_metadata.role = founder_admin`. It refuses to suspend, reactivate, or delete Founder administrator accounts. Supabase supplies the hosted Edge Function's `SUPABASE_URL` and `SUPABASE_SECRET_KEYS` environment values; do not copy secret keys into Git or browser code.
 
-The function's code is not deployed yet, and account administration has not been verified end to end. Supabase's built-in email sender is restricted to organization team addresses and a low hourly limit. Because participant self-service password resets are required, a working email delivery method is still needed for reset messages to arbitrary participant addresses. Manual Gmail invitations do not solve this. Do not claim resets are operational until delivery is configured and tested.
+For the current preview deployment, the Supabase dashboard setting “Verify JWT with legacy secret” was turned off so the function can perform its own token validation. Do not change this setting without reviewing the function's authentication flow. CORS is restricted to the V2 preview origin.
 
-The source being committed does not mean the function is deployed or that participant administration is operational. The Founder-only dashboard panel is now wired to call this function. The function itself is not yet deployed, so account listing and actions will not work until deployment and testing are complete. The manual Gmail workflow for invitation links remains intentional; no SMTP provider is configured.
+The invitation redirect is configured to use:
+`https://v2-development.haley-logistics-website.pages.dev/personnel-access.html?mode=invite`
 
+The exact Personnel Access page URL must be present in Supabase Authentication > URL Configuration > Redirect URLs. The production Site URL should remain unchanged during V2 development.
 
-## Current implementation status — 20 Dec 2026
+## Email handling
 
-- Founder dashboard includes a gated participant-administration panel for account listing, invitation-link generation, suspension, reactivation, and deactivation.
-- Invitation links are displayed for manual delivery; the portal does not send invitation email.
-- The Personnel Access page now includes a first-password form for invitation links and a password-update form for recovery links.
-- These flows are committed source code only. The Edge Function is not deployed and live email delivery / end-to-end account flows have not been verified.
-- Password-reset email delivery still depends on a working Supabase Auth email sender. Manual invitation email does not provide password-reset email delivery. Do not invite real participants until this is resolved and tested.
+The Founder chose to handle invitations manually from a personal email account. The dashboard generates an invitation link that can be copied into a manually composed email. No Gmail SMTP or custom SMTP integration is configured or authorized.
 
+A password-reset email was successfully received for the Founder account, and its link opened the Personnel Access password-setting form. The password-update submission itself and reset-email delivery to an ordinary participant address have not yet been verified. Do not assume that participant reset-email delivery is reliable until it has been tested. Supabase's built-in sender may have recipient and rate limits; consult current Supabase Auth email documentation before relying on it.
 
-## Additional implementation safeguards
+## Front-end implementation
 
-- New projects created in the dashboard default to Draft so a new entry is not exposed to participants before review.
-- Complete project packages are imported through the `import_project_content` database function in migration 0002. The summary and four sections update in one transaction, avoiding a partially imported project if one section fails.
-- Migration 0002 limits execution of access helper functions to authenticated users.
-- Participant administration now paginates through account listings and refuses to suspend, reactivate, or delete any Founder administrator account.
-- Participant dashboard content is rendered as read-only text. Sections hidden by RLS are not displayed.
+- `personnel-access.html` provides invitation-only sign-in, password recovery, invitation first-password setup, and recovery password-update forms.
+- `portal-dashboard.html` checks the Supabase session and Founder role, displays projects and sections, and provides Founder-only project and participant administration.
+- Founder can create and edit project information and section content, control publication, import a complete project package, and administer participant accounts.
+- Participants receive read-only content; no participant upload interface is included.
+- Complete project packages are imported through `import_project_content` in one database transaction. The import validates the summary and all four section values.
+- New projects and sections default to Draft. Re-importing content does not silently change an existing section's publication state.
 
+## Verification status and release gate
 
-## Invitation first-password routing correction
+Confirmed:
+- Founder account sign-in to the V2 preview.
+- Supabase connection and trusted Founder role recognition.
+- All four database migrations applied successfully.
+- Founder dashboard account listing through the deployed Edge Function.
+- Founder password-reset email received and link opened the password-setting form.
 
-The invitation generator now redirects to the V2 Personnel Access page with `?mode=invite`. This explicitly opens the first-password form after the Supabase invitation code is exchanged, including PKCE-style redirects where the URL does not contain a `type=invite` hash. The deployed Edge Function must be redeployed from the latest `v2-development` source before generating any invitations.
+Not yet verified end to end:
+- A participant invitation from generation through first password setup and successful sign-in.
+- Password-reset submission and reset-email delivery to an ordinary participant address.
+- Suspension, reactivation, and deactivation using disposable participant accounts.
+- Participant-side RLS behavior, including denial of unpublished projects/sections and enforcement of explicit access overrides.
+
+Do not place private project material in the portal or invite real participants until the participant-side access controls and required account flows have been tested. A static code review is not a substitute for these tests.
+
+## Safety and release rules
+
+- Work only on `v2-development` until the Founder explicitly approves promotion.
+- Do not change or merge into `public-homepage-direction` as part of V2 development.
+- Do not put private files or participant data in the public repository or public static assets.
+- Do not claim the portal is secure or production-ready until the outstanding authentication, account-management, and RLS tests pass.
