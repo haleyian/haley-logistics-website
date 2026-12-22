@@ -197,6 +197,7 @@
        if(url.protocol!=='https:'||!url.hostname)return null;
        return {label,url:url.href};
      });
+     const invalidLines=lines.filter((line,index)=>!resources[index]);
      if(key==='gallery'){
        const valid=resources.filter(Boolean);
        if(!valid.length){const fallback=el('div',{},body||'No gallery items have been added yet.');fallback.style.whiteSpace='pre-wrap';container.append(fallback);return}
@@ -208,7 +209,9 @@
          if(item.label)figure.append(el('figcaption',{},item.label));
          gallery.append(figure);
        });
-       container.append(gallery);return;
+       container.append(gallery);
+       if(invalidLines.length)container.append(el('p',{class:'portal-resource-help'},'Not displayed — use an HTTPS image URL: '+invalidLines.join(' · ')));
+       return;
      }
      if(key==='documents'){
        const valid=resources.filter(Boolean);
@@ -219,8 +222,7 @@
          list.append(a);
        });
        container.append(list);
-       const invalid=lines.filter(line=>!resources.some(item=>item&&line=== (item.label?item.label+' | '+item.url:item.url)));
-       if(invalid.length){const note=el('p',{class:'portal-resource-help'},'Additional notes: '+invalid.join(' · '));container.append(note)}
+       if(invalidLines.length)container.append(el('p',{class:'portal-resource-help'},'Not displayed — use an HTTPS document URL: '+invalidLines.join(' · ')));
        return;
      }
      const textView=el('div',{},body||'No information has been added to this section yet.');
@@ -296,7 +298,12 @@
        const help=el('p',{class:'portal-resource-help'},key==='documents'
          ?'Add one item per line: Document title | https://... Use a link that your intended participants are authorized to open.'
          :'Add one image per line: Caption | https://... or paste an HTTPS image URL by itself. Images are loaded from their original host.');
-       wrap.append(help);
+       const resourcePreview=el('div',{});
+       resourcePreview.append(el('p',{class:'portal-label'},'Participant preview'));
+       wrap.append(help,resourcePreview);
+       const updatePreview=()=>{resourcePreview.replaceChildren();renderResources(resourcePreview,key,body.value)};
+       body.addEventListener('input',updatePreview);
+       updatePreview();
      }
      const vis=el('select',{class:'portal-select'});[['true','Published'],['false','Draft']].forEach(([v,t])=>vis.append(el('option',{value:v},t)));vis.value=String(sec?.is_published??false);
      const bodyId='section-'+key+'-body', visibilityId='section-'+key+'-visibility';
