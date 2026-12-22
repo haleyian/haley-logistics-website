@@ -163,17 +163,29 @@
      };
      importer.append(importBox,importButton);detail.append(importer);
    }
-   const form=el('div',{class:'portal-form-grid'});
-   const name=el('input',{class:'portal-input',value:p.name,maxlength:'140'});
-   const number=el('input',{class:'portal-input',type:'number',min:'1',value:p.project_number??''});
-   const summary=el('textarea',{class:'portal-textarea'});summary.value=p.summary||'';
-   const published=el('select',{class:'portal-select'});[['true','Published'],['false','Draft']].forEach(([v,t])=>published.append(el('option',{value:v},t)));published.value=String(p.is_published);
-   function field(label,node,wide=false){const box=el('div',wide?{class:'wide'}:{});box.append(el('label',{class:'portal-label'},label),node);form.append(box)}
-   field('Project name',name);field('Project number',number);field('Summary',summary,true);field('Visibility',published);
-   const save=el('button',{type:'button',class:'portal-button'},'Save Project');
-   if(!admin){[name,number,summary,published].forEach(x=>x.disabled=true);save.hidden=true}
-   save.onclick=async()=>{const {error}=await db.from('projects').update({name:name.value.trim(),project_number:number.value?Number(number.value):null,summary:summary.value,is_published:published.value==='true',updated_at:new Date().toISOString()}).eq('id',p.id);if(error)say('Project save failed: '+error.message,true);else{say('Project saved.');await loadProjects()}};
-   detail.append(form,save);
+   if(admin){
+     const form=el('div',{class:'portal-form-grid'});
+     const name=el('input',{class:'portal-input',value:p.name,maxlength:'140'});
+     const number=el('input',{class:'portal-input',type:'number',min:'1',step:'1',value:p.project_number??''});
+     const summary=el('textarea',{class:'portal-textarea'});summary.value=p.summary||'';
+     const published=el('select',{class:'portal-select'});[['true','Published'],['false','Draft']].forEach(([v,t])=>published.append(el('option',{value:v},t)));published.value=String(p.is_published);
+     function field(label,node,wide=false){const box=el('div',wide?{class:'wide'}:{});const id='project-'+label.toLowerCase().replace(/[^a-z0-9]+/g,'-');node.id=id;box.append(el('label',{class:'portal-label',for:id},label),node);form.append(box)}
+     field('Project name',name);field('Project number',number);field('Summary',summary,true);field('Visibility',published);
+     const save=el('button',{type:'button',class:'portal-button'},'Save Project');
+     save.onclick=async()=>{
+       const projectName=name.value.trim(), projectNumber=number.value;
+       if(!projectName){say('Project name cannot be blank.',true);name.focus();return}
+       if(projectNumber&&( !Number.isInteger(Number(projectNumber))||Number(projectNumber)<1)){say('Project number must be a positive whole number.',true);number.focus();return}
+       save.disabled=true;
+       try{
+         const {error}=await db.from('projects').update({name:projectName,project_number:projectNumber?Number(projectNumber):null,summary:summary.value,is_published:published.value==='true',updated_at:new Date().toISOString()}).eq('id',p.id);
+         if(error)throw error;
+         say('Project saved.');await loadProjects();
+       }catch(error){say('Project save failed: '+(error.message||'database error'),true)}
+       finally{save.disabled=false}
+     };
+     detail.append(form,save);
+   }
    for(const [key,label] of sectionDefs){
      const sec=(p.sections||[]).find(s=>s.section_key===key);
      if(!admin&&!sec)continue;
