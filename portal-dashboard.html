@@ -141,6 +141,7 @@
    const title=el('h2',{},admin?'Project Settings':(p.project_number?'Project '+String(p.project_number).padStart(3,'0')+' — ':'')+p.name);
    detail.append(title);
    if(!admin&&p.summary){const summaryView=el('p',{},p.summary);summaryView.style.cssText='white-space:pre-wrap;line-height:1.7;color:var(--muted)';detail.append(summaryView)}
+   if(!admin&&p.sections.length===0){detail.append(el('p',{class:'empty-note'},'Project information is being prepared. Please check back later.'))}
    if(admin){
      const importer=el('div',{class:'section-editor'});
      importer.append(el('h2',{},'Bulk Content Import'));
