@@ -288,7 +288,7 @@ h1, h2 { margin: 0; font-weight: 400; }
   max-width: 900px;
   margin-bottom: 58px;
 }
-.completed-projects-intro h2 {
+.completed-projects > h2 {
   margin: 0 0 22px;
   font: 700 24px/1.25 var(--sans);
   letter-spacing: .18em;
