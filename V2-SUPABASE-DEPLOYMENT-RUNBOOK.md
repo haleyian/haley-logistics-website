@@ -78,6 +78,15 @@ Supabase's built-in sender is rate-limited and may restrict recipient addresses.
 - https://supabase.com/docs/guides/auth/testing-auth-flows
 - https://supabase.com/docs/guides/auth/auth-smtp
 
+## Private project file storage
+
+- Bucket: `project-files` (private, not public).
+- Founder-only upload, update, and delete.
+- Participant reads require a published project, a published matching section, and permitted project/section access.
+- Signed download URLs expire after one hour. Anyone holding a currently valid signed URL can use it until expiry; avoid forwarding those links.
+- Per-file limit: 25 MB. Supabase Free storage quotas apply.
+- Apply migration `0005_private_project_file_storage.sql` once in the V2 project's SQL Editor. Do not apply it to the production database.
+
 ## Outstanding verification
 
 Use disposable participant accounts only. Do not use real invitees or private project content for these tests.
