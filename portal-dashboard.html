@@ -187,7 +187,7 @@
    if(!admin&&p.summary){const summaryView=el('p',{},p.summary);summaryView.style.cssText='white-space:pre-wrap;line-height:1.7;color:var(--muted)';detail.append(summaryView)}
    if(!admin&&p.sections.length===0){detail.append(el('p',{class:'empty-note'},'Project information is being prepared. Please check back later.'))}
    function renderResources(container,key,body){
-     const lines=String(body||'').split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+     const lines=String(body||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
      const resources=lines.map(line=>{
        const split=line.indexOf(' | ');
        const label=split>=0?line.slice(0,split).trim():'';
