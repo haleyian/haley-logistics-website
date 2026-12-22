@@ -202,7 +202,7 @@
        if(!valid.length){const fallback=el('div',{},body||'No gallery items have been added yet.');fallback.style.whiteSpace='pre-wrap';container.append(fallback);return}
        const gallery=el('div',{class:'portal-gallery'});
        valid.forEach((item,index)=>{
-         const figure=el('figure'),img=el('img',{src:item.url,alt:item.label||'Project gallery image '+(index+1),loading:'lazy',decoding:'async'});
+         const figure=el('figure'),img=el('img',{src:item.url,alt:item.label||'Project gallery image '+(index+1),loading:'lazy',decoding:'async',referrerpolicy:'no-referrer'});
          img.addEventListener('error',()=>{figure.replaceChildren(el('figcaption',{},(item.label?item.label+' — ':'')+'Image could not be loaded.'))},{once:true});
          figure.append(img);
          if(item.label)figure.append(el('figcaption',{},item.label));
@@ -215,10 +215,13 @@
        if(!valid.length){const fallback=el('div',{},body||'No documents have been added yet.');fallback.style.whiteSpace='pre-wrap';container.append(fallback);return}
        const list=el('div',{class:'portal-resource-list'});
        valid.forEach((item,index)=>{
-         const a=el('a',{class:'portal-resource-link',href:item.url,target:'_blank',rel:'noopener noreferrer'},item.label||'Open document '+(index+1));
+         const a=el('a',{class:'portal-resource-link',href:item.url,target:'_blank',rel:'noopener noreferrer',referrerpolicy:'no-referrer'},item.label||'Open document '+(index+1));
          list.append(a);
        });
-       container.append(list);return;
+       container.append(list);
+       const invalid=lines.filter(line=>!resources.some(item=>item&&line=== (item.label?item.label+' | '+item.url:item.url)));
+       if(invalid.length){const note=el('p',{class:'portal-resource-help'},'Additional notes: '+invalid.join(' · '));container.append(note)}
+       return;
      }
      const textView=el('div',{},body||'No information has been added to this section yet.');
      textView.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;color:var(--ink);font-size:15px';
