@@ -96,10 +96,19 @@
    }
    document.getElementById('invite-participant').onclick=async()=>{
      const button=document.getElementById('invite-participant'),email=document.getElementById('invite-email').value.trim();
+     const resultPanel=document.getElementById('invite-result'),linkField=document.getElementById('invite-link');
      if(!email){say('Enter the participant email address first.',true);return}
+     // Clear any previously generated link before starting another request, so
+     // a failed request cannot leave a stale link visible for the wrong person.
+     resultPanel.hidden=true;linkField.value='';
      button.disabled=true;
-     try{const result=await callAdmin('invite',{email});document.getElementById('invite-link').value=result.action_link;document.getElementById('invite-result').hidden=false;say('Invitation link generated. Send it privately from your personal email.');}
-     catch(e){say('Could not generate invitation: '+e.message,true)}
+     try{
+       const result=await callAdmin('invite',{email});
+       linkField.value=result.action_link;
+       resultPanel.querySelector('label').textContent='Invitation link for '+email+' — copy into your personal email';
+       resultPanel.hidden=false;
+       say('Invitation link generated for '+email+'. Send it privately from your personal email.');
+     }catch(e){say('Could not generate invitation: '+e.message,true)}
      finally{button.disabled=false}
    };
    document.getElementById('copy-invite').onclick=async()=>{
