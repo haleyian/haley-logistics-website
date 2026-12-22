@@ -108,7 +108,15 @@
          row.append(heading,meta);
          if(user.role!=='founder_admin'){
            const action=el('button',{type:'button',class:'portal-button secondary'},user.suspended?'Reactivate':'Suspend');
-           action.onclick=async()=>{if(!confirm((user.suspended?'Reactivate':'Suspend')+' '+user.email+'?'))return;action.disabled=true;try{await callAdmin(user.suspended?'reactivate':'suspend',{user_id:user.id});say('Account updated.');await loadUsers()}catch(e){say(e.message,true);action.disabled=false}};
+           action.onclick=async()=>{
+             const prompt=user.suspended
+               ?'Reactivate '+user.email+'?'
+               :'Suspend '+user.email+'? Suspension blocks future sign-ins and token refreshes; an already active session may remain usable until its access token expires.';
+             if(!confirm(prompt))return;
+             action.disabled=true;
+             try{await callAdmin(user.suspended?'reactivate':'suspend',{user_id:user.id});say('Account updated.');await loadUsers()}
+             catch(e){say(e.message,true);action.disabled=false}
+           };
            const remove=el('button',{type:'button',class:'portal-button secondary'},'Deactivate');
            remove.style.marginLeft='8px';
            remove.onclick=async()=>{if(!confirm('Permanently deactivate and delete '+user.email+'? This cannot be undone.'))return;remove.disabled=true;try{await callAdmin('deactivate',{user_id:user.id});say('Account deactivated.');await loadUsers()}catch(e){say(e.message,true);remove.disabled=false}};
