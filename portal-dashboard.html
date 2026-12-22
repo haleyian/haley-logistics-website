@@ -124,6 +124,7 @@
  const sectionDefs=[['overview','Project Information'],['itinerary','Itinerary'],['documents','Documents'],['gallery','Gallery']];
  let selected=null, projects=[];
  const el=(tag,attrs={},txt)=>{const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(txt!==undefined)n.textContent=txt;return n};
+ // Initialize the shared element factory before starting the asynchronous admin loader.
  if(admin) setupParticipantAdmin();
  async function loadProjects(){
    const {data,error}=await db.from('projects').select('*').order('sort_order').order('created_at');
