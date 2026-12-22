@@ -85,9 +85,12 @@
  form.addEventListener('submit',async event=>{
    event.preventDefault();setStatus('');
    const button=form.querySelector('button[type="submit"]');button.disabled=true;
-   const {error}=await client.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});
-   button.disabled=false;
-   setStatus(error?'Sign-in failed. Check your email and password, or contact the Founder if your invitation is not active.':'Sign-in successful.',error?'error':'success');
+   try{
+     const {error}=await client.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});
+     if(error)throw error;
+     setStatus('Sign-in successful.','success');
+   }catch(error){setStatus('Sign-in failed: '+(error.message||'Please check your connection and try again.'),'error')}
+   finally{button.disabled=false}
  });
  setForm.addEventListener('submit',async event=>{
    event.preventDefault();
@@ -110,9 +113,12 @@
    const email=document.getElementById('email').value.trim();
    if(!email){setStatus('Enter your account email address first, then select Reset Password.','error');document.getElementById('email').focus();return}
    reset.disabled=true;setStatus('');
-   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/personnel-access.html?mode=recovery'});
-   reset.disabled=false;
-   setStatus(error?'Unable to send a reset request. Please try again or contact the Founder.':'If an account exists for that address, a password-reset email will be sent.',error?'error':'success');
+   try{
+     const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/personnel-access.html?mode=recovery'});
+     if(error)throw error;
+     setStatus('If an account exists for that address, a password-reset email will be sent.','success');
+   }catch(error){setStatus('Unable to send a reset request: '+(error.message||'Please check your connection and try again.'),'error')}
+   finally{reset.disabled=false}
  });
  document.getElementById('sign-out-button').addEventListener('click',async()=>{
    const {error}=await client.auth.signOut();
