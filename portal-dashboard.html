@@ -288,6 +288,74 @@
      const sec=(p.sections||[]).find(s=>s.section_key===key);
      if(!admin&&!sec)continue;
      const wrap=el('div',{class:'section-editor'});wrap.append(el('h2',{},label));
+     if(key==='documents'||key==='gallery'){
+       const fileArea=el('div',{class:'portal-resource-list'});
+       const refreshFiles=async()=>{
+         fileArea.replaceChildren(el('p',{class:'portal-resource-help'},'Loading private files…'));
+         try{
+           const folder=p.id+'/'+key;
+           const {data,error}=await db.storage.from('project-files').list(folder,{limit:100,sortBy:{column:'created_at',order:'desc'}});
+           if(error)throw error;
+           fileArea.replaceChildren();
+           const files=(data||[]).filter(file=>file.id&&file.name);
+           if(!files.length){fileArea.append(el('p',{class:'portal-resource-help'},'No files have been added to this section.'));return}
+           for(const file of files){
+             const path=folder+'/'+file.name;
+             const {data:signed,error:signedError}=await db.storage.from('project-files').createSignedUrl(path,3600);
+             if(signedError)throw signedError;
+             const row=el('div',{class:'portal-resource-link'});
+             if(key==='gallery'&&/^image\//i.test(file.metadata?.mimetype||'')){
+               const preview=el('img',{src:signed.signedUrl,alt:file.name,loading:'lazy',decoding:'async',referrerpolicy:'no-referrer'});
+               preview.style.cssText='width:76px;height:58px;object-fit:cover;flex:none';
+               row.append(preview);
+             }
+             const link=el('a',{href:signed.signedUrl,target:'_blank',rel:'noopener noreferrer',referrerpolicy:'no-referrer'},file.name.replace(/^[0-9a-f-]{36}-/i,''));
+             link.style.cssText='overflow-wrap:anywhere;flex:1';
+             row.append(link);
+             if(admin){
+               const remove=el('button',{type:'button',class:'portal-button secondary'},'Remove');
+               remove.onclick=async()=>{
+                 if(!confirm('Permanently remove '+file.name+'?'))return;
+                 remove.disabled=true;
+                 try{
+                   const {error}=await db.storage.from('project-files').remove([path]);
+                   if(error)throw error;
+                   say('File removed.');await refreshFiles();
+                 }catch(error){say('Could not remove file: '+(error.message||'storage error'),true);remove.disabled=false}
+               };
+               row.append(remove);
+             }
+             fileArea.append(row);
+           }
+         }catch(error){fileArea.replaceChildren(el('p',{class:'portal-resource-help'},'Unable to load private files: '+(error.message||'storage error')))}
+       };
+       if(admin){
+         const uploadLabel=el('label',{class:'portal-label'},key==='documents'?'Upload project documents':'Upload gallery images');
+         const picker=el('input',{class:'portal-input',type:'file',multiple:'multiple',accept:key==='documents'?'.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv':'image/jpeg,image/png,image/webp,image/gif'});
+         const upload=el('button',{type:'button',class:'portal-button'},'Upload Files');
+         upload.style.marginTop='10px';
+         upload.onclick=async()=>{
+           const selectedFiles=Array.from(picker.files||[]);
+           if(!selectedFiles.length){say('Choose one or more files first.',true);return}
+           upload.disabled=true;say('Uploading '+selectedFiles.length+' file(s)…');
+           try{
+             for(const file of selectedFiles){
+               if(file.size>25*1024*1024)throw new Error(file.name+' exceeds the 25 MB per-file limit.');
+               const safeName=file.name.replace(/[^a-zA-Z0-9._-]+/g,'_').slice(-150)||'file';
+               const objectPath=p.id+'/'+key+'/'+crypto.randomUUID()+'-'+safeName;
+               const {error}=await db.storage.from('project-files').upload(objectPath,file,{upsert:false,contentType:file.type||'application/octet-stream'});
+               if(error)throw new Error(file.name+': '+error.message);
+             }
+             picker.value='';say('File upload complete.');await refreshFiles();
+           }catch(error){say('Upload stopped: '+(error.message||'storage error'),true);await refreshFiles()}
+           finally{upload.disabled=false}
+         };
+         wrap.append(uploadLabel,picker,upload);
+       }
+       wrap.append(el('p',{class:'portal-resource-help'},'Private files are available only through the authorized portal. Download links expire after one hour.'));
+       wrap.append(fileArea);
+       refreshFiles();
+     }
      if(!admin){
        const bodyView=el('div',{class:'project-section-content'});
        renderResources(bodyView,key,sec.body||'');
