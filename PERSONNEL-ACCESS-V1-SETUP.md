@@ -81,7 +81,7 @@ A password-reset email was successfully received for the Founder account, and it
 
 ## Founder-managed Documents and Gallery content
 
-V1 has no participant upload interface. The Founder can populate the Documents and Gallery sections by including HTTPS URLs in the section body. The participant portal renders these as document links or image thumbnails.
+V1 has no participant upload interface. The Founder can populate the Documents and Gallery sections by including HTTPS URLs in the section body. The Founder editor includes a live participant preview and flags lines that do not contain valid HTTPS URLs. The participant portal renders valid entries as document links or image thumbnails.
 
 Use one item per line:
 
