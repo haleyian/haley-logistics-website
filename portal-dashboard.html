@@ -77,7 +77,8 @@
        result.users.forEach(user=>{
          const row=el('div',{style:'border:1px solid var(--line);padding:14px;margin-bottom:8px'});
          const heading=el('strong',{},user.email||'Email unavailable');
-         const meta=el('small',{},'Created '+new Date(user.created_at).toLocaleDateString()+' · '+(user.suspended?'Suspended':user.email_confirmed?'Active':'Invitation pending'));
+         const lastSignIn=user.last_sign_in_at?' · Last sign-in '+new Date(user.last_sign_in_at).toLocaleString():' · Never signed in';
+         const meta=el('small',{},'Created '+new Date(user.created_at).toLocaleDateString()+' · '+(user.suspended?'Suspended':user.email_confirmed?'Active':'Invitation pending')+lastSignIn);
          meta.style.display='block';meta.style.margin='5px 0 10px';meta.style.color='var(--muted)';
          row.append(heading,meta);
          if(user.role!=='founder_admin'){
