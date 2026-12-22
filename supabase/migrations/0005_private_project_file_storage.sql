@@ -44,6 +44,10 @@ using (
       where s.project_id::text = (storage.foldername(name))[1]
         and s.section_key = (storage.foldername(name))[2]
         and s.is_published
+        and exists (
+          select 1 from public.projects p
+          where p.id = s.project_id and p.is_published
+        )
         and public.can_view_project_section(s.project_id, s.section_key)
     )
   )
