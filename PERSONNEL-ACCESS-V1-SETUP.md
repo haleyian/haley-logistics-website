@@ -79,6 +79,20 @@ A password-reset email was successfully received for the Founder account, and it
 - Complete project packages are imported through `import_project_content` in one database transaction. The import validates the summary and all four section values.
 - New projects and sections default to Draft. Re-importing content does not silently change an existing section's publication state.
 
+## Founder-managed Documents and Gallery content
+
+V1 has no participant upload interface. The Founder can populate the Documents and Gallery sections by including HTTPS URLs in the section body. The participant portal renders these as document links or image thumbnails.
+
+Use one item per line:
+
+- Documents: `Document title | https://...`
+- Gallery: `Image caption | https://...`
+- Gallery URLs may also be pasted alone, without a caption.
+
+Only HTTPS URLs are rendered as resources. Other text remains ordinary text. Images are loaded from their original host; they are not copied into Supabase Storage by this feature.
+
+**Important access limitation:** the portal's project and section content is protected by Supabase RLS, but an ordinary external URL is not automatically protected by the portal. Anyone who obtains a public file URL may be able to open it outside the portal. For confidential documents, use a provider link with its own participant access controls or an expiring signed URL. Do not place sensitive material at a publicly accessible URL. Private Supabase Storage and managed file uploads are not part of this V1 implementation.
+
 ## Verification status and release gate
 
 Confirmed:
