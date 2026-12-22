@@ -39,12 +39,37 @@
  const say=(m,e=false)=>{status.textContent=m;status.className='portal-status'+(e?' error':'')};
  if(!window.supabase||!window.HALEY_SUPABASE_URL||!window.HALEY_SUPABASE_PUBLISHABLE_KEY){say('Portal connection is unavailable.',true);return}
  const db=window.supabase.createClient(window.HALEY_SUPABASE_URL,window.HALEY_SUPABASE_PUBLISHABLE_KEY);
- const {data:{session}}=await db.auth.getSession();
+ let session;
+ try{
+   const {data,error}=await db.auth.getSession();
+   if(error)throw error;
+   session=data?.session;
+ }catch(error){
+   say('Unable to verify your sign-in. Check your connection and refresh the page.',true);
+   return;
+ }
  if(!session){location.replace('personnel-access.html');return}
+ db.auth.onAuthStateChange((event)=>{
+   if(event==='SIGNED_OUT')location.replace('personnel-access.html');
+ });
  document.getElementById('identity').textContent='Signed in as '+(session.user.email||'authorized participant');
- document.getElementById('sign-out').onclick=async()=>{await db.auth.signOut();location.replace('personnel-access.html')};
- const {data:isAdmin,error:adminError}=await db.rpc('is_founder_admin');
- if(adminError){say('Could not verify account permissions. Please contact the Founder.',true);return}
+ document.getElementById('sign-out').onclick=async()=>{
+   const button=document.getElementById('sign-out');button.disabled=true;
+   try{
+     const {error}=await db.auth.signOut();
+     if(error)throw error;
+     location.replace('personnel-access.html');
+   }catch(error){say('Unable to sign out: '+(error.message||'Please try again.'),true);button.disabled=false}
+ };
+ let isAdmin=false;
+ try{
+   const {data,error}=await db.rpc('is_founder_admin');
+   if(error)throw error;
+   isAdmin=!!data;
+ }catch(error){
+   say('Could not verify account permissions. Please contact the Founder.',true);
+   return;
+ }
  const admin=!!isAdmin;
  document.getElementById('create-project-wrap').hidden=!admin;
  const adminPanel=document.getElementById('participant-admin');
