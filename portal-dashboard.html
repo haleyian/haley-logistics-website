@@ -210,8 +210,13 @@
      const saveSec=el('button',{type:'button',class:'portal-button'},'Save '+label);
      saveSec.onclick=async()=>{
        const payload={project_id:p.id,section_key:key,title:label,body:body.value,is_published:vis.value==='true',sort_order:sectionDefs.findIndex(x=>x[0]===key),updated_at:new Date().toISOString()};
-       const {error}=await db.from('project_sections').upsert(payload,{onConflict:'project_id,section_key'});
-       if(error)say('Section save failed: '+error.message,true);else say(label+' saved.');
+       saveSec.disabled=true;
+       try{
+         const {error}=await db.from('project_sections').upsert(payload,{onConflict:'project_id,section_key'});
+         if(error)throw error;
+         say(label+' saved.');
+       }catch(error){say('Section save failed: '+(error.message||'database error'),true)}
+       finally{saveSec.disabled=false}
      };
      wrap.append(el('label',{class:'portal-label'},'Content'),body,el('label',{class:'portal-label'},'Visibility'),vis,saveSec);detail.append(wrap);
    }
