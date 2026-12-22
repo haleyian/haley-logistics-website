@@ -12,13 +12,13 @@ This is the V2 development branch. The public production branch, `public-homepag
   - Documents (`documents`)
   - Gallery (`gallery`)
 - Founder can suspend, reactivate, or deactivate participant accounts.
-- No participant uploads in V1. Upload, approval, and auto-approval workflows are deliberately out of scope.
+- Founder-only private file uploads for project Documents and Gallery sections. Participants remain read-only; participant uploads, approval, and auto-approval workflows are out of scope.
 - The access model includes project-level and section-level override tables for future restrictions; no participant-specific restrictions are required at launch.
 
 ## $0 architecture and operating constraints
 
 - Cloudflare Pages hosts the website and portal front end.
-- Supabase Free provides authentication, Postgres, and potential future private file storage.
+- Supabase Free provides authentication, Postgres, and private project file storage within the plan's quotas.
 - Supabase Row Level Security (RLS), not browser-side link hiding, is the data-access boundary.
 - No service-role or secret key may be placed in browser code or committed to this repository.
 - No paid plan, add-on, email provider, or subscription is authorized. Keep the project on Free unless the Founder explicitly approves a change.
@@ -81,17 +81,9 @@ A password-reset email was successfully received for the Founder account, and it
 
 ## Founder-managed Documents and Gallery content
 
-V1 has no participant upload interface. The Founder can populate the Documents and Gallery sections by including HTTPS URLs in the section body. The Founder editor includes a live participant preview and flags lines that do not contain valid HTTPS URLs. The participant portal renders valid entries as document links or image thumbnails.
+The Founder can upload files directly into the private `project-files` Supabase Storage bucket from each project's Documents or Gallery section. Uploads are Founder-only; participants cannot upload, replace, or delete files. Participants can read files only when both the project and matching section are published and their access is permitted by RLS. The portal creates signed download links that expire after one hour.
 
-Use one item per line:
-
-- Documents: `Document title | https://...`
-- Gallery: `Image caption | https://...`
-- Gallery URLs may also be pasted alone, without a caption.
-
-Only HTTPS URLs are rendered as resources. Other text remains ordinary text. Images are loaded from their original host; they are not copied into Supabase Storage by this feature.
-
-**Important access limitation:** the portal's project and section content is protected by Supabase RLS, but an ordinary external URL is not automatically protected by the portal. Anyone who obtains a public file URL may be able to open it outside the portal. For confidential documents, use a provider link with its own participant access controls or an expiring signed URL. Do not place sensitive material at a publicly accessible URL. Private Supabase Storage and managed file uploads are not part of this V1 implementation.
+The bucket is private, limited to 25 MB per file, and allows PDF, common Office documents, plain text/CSV, and common image formats. Supabase Free storage quotas apply; monitor usage before adding large collections. External HTTPS links remain supported in the section text, but their own host controls access and they are not protected by portal RLS.
 
 ## Verification status and release gate
 
