@@ -331,7 +331,7 @@ h1, h2 { margin: 0; font-weight: 400; }
 }
 @media (max-width: 560px) {
   .completed-projects { padding-block: 42px 48px; }
-  .completed-projects-intro h2 { font-size: 20px; }
+  .completed-projects > h2 { font-size: 20px; }
   .completed-projects-intro p { font-size: 17px; }
   .completed-project-table td:first-child,
   .completed-project-table th:first-child { width: 30%; }
