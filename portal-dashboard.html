@@ -16,7 +16,7 @@
 <div class="portal-top"><div><p class="small-label">RESTRICTED AREA / AUTHORIZED PERSONNEL</p><h1>Project Dashboard</h1><p id="identity">Checking access…</p></div><button id="sign-out" class="portal-button secondary" type="button">Sign Out</button></div>
 <div id="portal-content" hidden>
 <div class="portal-grid">
-<aside class="portal-card"><h2>Project Register</h2><div id="project-list" class="project-list"><p class="empty-note">Loading projects…</p></div><div id="create-project-wrap" hidden><div class="section-editor"><h2>New Project</h2><label class="portal-label" for="new-name">Project name</label><input class="portal-input" id="new-name" maxlength="140"><label class="portal-label" for="new-number">Project number</label><input class="portal-input" id="new-number" type="number" min="1"><button id="create-project" class="portal-button" type="button" style="margin-top:14px">Create Project</button></div></div></aside>
+<aside class="portal-card"><h2>Project Register</h2><div id="project-list" class="project-list"><p class="empty-note">Loading projects…</p></div><div id="create-project-wrap" hidden><div class="section-editor"><h2>New Project</h2><label class="portal-label" for="new-name">Project name</label><input class="portal-input" id="new-name" maxlength="140"><label class="portal-label" for="new-number">Project number</label><input class="portal-input" id="new-number" type="number" min="1" step="1"><button id="create-project" class="portal-button" type="button" style="margin-top:14px">Create Project</button></div></div></aside>
 <section class="portal-card"><div id="project-detail"><h2>Project Information</h2><p class="empty-note">Select a project to view its information.</p></div></section>
 </div></div>
 <section id="participant-admin" class="portal-card" style="margin-top:28px" hidden>
@@ -222,12 +222,19 @@
    }
  }
  document.getElementById('create-project').onclick=async()=>{
+   const button=document.getElementById('create-project');
    const name=document.getElementById('new-name').value.trim(), num=document.getElementById('new-number').value;
    if(!name){say('Enter a project name first.',true);return}
+   if(num&&(!Number.isInteger(Number(num))||Number(num)<1)){say('Project number must be a positive whole number.',true);document.getElementById('new-number').focus();return}
    const slug=(name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project')+'-'+Date.now().toString(36);
-   const {data,error}=await db.from('projects').insert({name,slug,project_number:num?Number(num):null,summary:'',is_published:false,sort_order:projects.length}).select().single();
-   if(error){say('Project creation failed: '+error.message,true);return}
-   document.getElementById('new-name').value='';document.getElementById('new-number').value='';say('Project created.');await loadProjects();await openProject(data);
+   button.disabled=true;
+   try{
+     const {data,error}=await db.from('projects').insert({name,slug,project_number:num?Number(num):null,summary:'',is_published:false,sort_order:projects.length}).select().single();
+     if(error)throw error;
+     document.getElementById('new-name').value='';document.getElementById('new-number').value='';
+     say('Project created.');await loadProjects();await openProject(data);
+   }catch(error){say('Project creation failed: '+(error.message||'database error'),true)}
+   finally{button.disabled=false}
  };
  await loadProjects();
 })();
