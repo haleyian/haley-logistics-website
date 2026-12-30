@@ -52,16 +52,17 @@ data.forEach(d=>{
 const card=document.createElement('article');card.className='doc-card';
 const h=document.createElement('h3');h.className='doc-title';h.textContent=d.document_id+' — '+d.title;card.append(h);
 const grid=document.createElement('div');grid.className='admin-fields';
-const title=input(d.title),rev=input(d.revision),desc=document.createElement('textarea');desc.value=d.description||'';
+const title=input(d.title),rev=input(d.revision),order=input(String(d.sort_order??0),'number'),desc=document.createElement('textarea');order.min='0';order.step='1';desc.value=d.description||'';
 const statusSel=document.createElement('select');['Issued','Under Review','Superseded','Withdrawn'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;statusSel.append(o)});statusSel.value=d.status;
 const publish=document.createElement('select');[['false','Founder only / Draft'],['true','Published to participants']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;publish.append(o)});publish.value=String(d.is_published);
-grid.append(field('Title',title),field('Revision',rev),field('Status',statusSel),field('Visibility',publish),field('Description',desc,true));
+grid.append(field('Title',title),field('Revision',rev),field('Display order',order),field('Status',statusSel),field('Visibility',publish),field('Description',desc,true));
 const picker=input('','file');picker.accept='.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv';
 grid.append(field('Upload / replace file (25 MB max)',picker,true));card.append(grid);
 const actions=document.createElement('div');actions.className='actions';
 const save=document.createElement('button');save.className='btn';save.textContent='Save Document Record';
 save.onclick=async()=>{
 if(!title.value.trim()||!rev.value.trim()){say('Title and revision are required.',true);return}
+if(!Number.isInteger(Number(order.value))||Number(order.value)<0){say('Display order must be a non-negative whole number.',true);return}
 save.disabled=true;
 try{
 let filePath=d.file_path;
@@ -74,7 +75,7 @@ const {error:uploadError}=await db.storage.from('corporate-documents').upload(ne
 if(uploadError)throw uploadError;
 filePath=newPath;
 }
-const {error:updateError}=await db.from('corporate_documents').update({title:title.value.trim(),revision:rev.value.trim(),status:statusSel.value,description:desc.value,file_path:filePath,is_published:publish.value==='true',updated_at:new Date().toISOString()}).eq('id',d.id);
+const {error:updateError}=await db.from('corporate_documents').update({title:title.value.trim(),revision:rev.value.trim(),status:statusSel.value,description:desc.value,sort_order:Number(order.value),file_path:filePath,is_published:publish.value==='true',updated_at:new Date().toISOString()}).eq('id',d.id);
 if(updateError){if(file&&filePath!==d.file_path)await db.storage.from('corporate-documents').remove([filePath]);throw updateError}
 if(file&&d.file_path)await db.storage.from('corporate-documents').remove([d.file_path]);
 say(d.document_id+' updated.');await load();
