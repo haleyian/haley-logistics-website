@@ -73,9 +73,9 @@ The Founder experience should use the same portal shell, with a clear administra
 ## Content inventory and known reconciliation items
 
 - Haley Logistics Co. has completed four trips. The project register should reflect those four completed projects as historical company activity.
-- Project 005 — Tidal Arbitrage is the next planned trip, scheduled for May 2027. It is currently Draft/unpublished in the V2 database and has no section records; retain that unpublished state while its participant-facing content is prepared.
+- Project 005 — Tidal Arbitrage is the next planned trip, scheduled for May 2027. It remains Draft/unpublished in the V2 database. Its working project summary and draft Project Information, Itinerary, and Documents sections have now been populated from recovered source material; Gallery remains a draft placeholder. All sections remain unpublished.
 - Project 004 is Project Tauntaun. Do not use the retired “The Tidal Macnab” designation in portal content, navigation, project labels, or new working documentation.
-- Existing recovered Project 004 working materials may still contain the retired designation in their original filenames or historical records. Do not silently rewrite or import those records. Treat them as legacy source material and only bring forward content after checking it against the current Project 004 designation and the Founder's approved details.
+- Recovered working materials originally labelled Project 004 / Tidal Macnab have been confirmed by the Founder as source material for Project 005 — Tidal Arbitrage. Preserve original archive files and filenames unchanged; new portal-facing content must use Project 005 — Tidal Arbitrage. Treat historical booking statuses, prices, and deadlines as unverified until checked against current records.
 - The five corporate-document entries above are known, but the complete original files for the series have not yet been verified in the Library. Do not fabricate final policy text or claim a file is saved unless verified.
 
 ## Build sequence
@@ -104,16 +104,19 @@ The live database now requires both `is_published = true` and `status = 'Issued'
 
 ### Project register preparation and participant landing
 
-The live project register now contains the five known editions as unpublished drafts, in numerical display order: Project 001 — Project Inception; Project 002 — Project Jelly Roll; Project 003 — Project Offshore Assets; Project 004 — Project Tauntaun; Project 005 — Tidal Arbitrage. The register seed is tracked in migration `seed_known_project_register_drafts` / repository migration `0008_seed_known_project_register_drafts.sql`. No summaries, section content, itineraries, documents, or gallery items were fabricated. Participant RLS continues to hide all drafts. The participant dashboard now has a portal welcome panel, an explanatory empty state when no projects are published, and automatically opens the first published project when one becomes available. Founder project settings now include a display-order field.
+The live project register contains five known editions as unpublished drafts, in numerical display order: Project 001 — Project Inception; Project 002 — Project Jelly Roll; Project 003 — Project Offshore Assets; Project 004 — Project Tauntaun; Project 005 — Tidal Arbitrage. Project 005 now has a working summary and draft Project Information, Itinerary, and Documents content transcribed from the recovered legacy-labelled source material; the Gallery remains a draft placeholder. All remain unpublished and hidden from participants. The participant dashboard has a portal welcome panel, an explanatory empty state, and automatically opens the first published project when one becomes available. Founder project settings include a display-order field.
 
 
-## Legacy source reconciliation — Project 004 / Project 005
+## Confirmed Project 005 source assignment and draft content
 
-The Founder confirmed that all May 2027 Alaska trip planning involving black bears and razor clams belongs to Project 005 — Tidal Arbitrage. Recovered files carrying legacy Project 004 / Tidal Macnab labels are therefore source material for Project 005. Preserve the original archive files unchanged; use Project 005 — Tidal Arbitrage in all new portal-facing content. Historical booking statuses and deadlines in those files still require current verification before being presented as confirmed. Treat them as restricted legacy working material. In particular, their booking statuses and deadlines are historical planning statements and must not be presented as current confirmations.
+The Founder confirmed that all May 2027 Alaska trips involving bears and razor clams belong to Project 005 — Tidal Arbitrage. The recovered HL-PROJ-004-labelled itinerary, development tracker, reservation tracker, resource/cost schedules and open-questions document are legacy-labelled source files for Project 005. Preserve the original archive files and filenames unchanged; use Project 005 — Tidal Arbitrage in all new portal-facing content.
 
-No actual source files for HL-CORP-001 through HL-CORP-005 were located in the reviewed Library search. The register records exist in Supabase, but all five file paths remain empty; do not represent the corporate documents as uploaded or available to participants.
+The V2 database now contains a working Project 005 summary and unpublished draft sections:
+- **Project Information:** project period, Alaska locations, razor-clam, black bear and halibut objectives, operating concept, source-control note and status caveat.
+- **Itinerary:** working May 16–27, 2027 sequence, including Anchorage, Soldotna / Ninilchik, May 18 razor-clam activity, Whittier charter period May 20–24, and post-charter processing / shipping buffer.
+- **Documents:** Founder working-document inventory and current-verification checklist. The five original archive files have not been copied into the Project 005 private storage bucket.
+- **Gallery:** remains a draft placeholder; no approved images have been added.
 
+All Project 005 content remains unpublished and participant-invisible. Source booking statuses, costs, deadlines, vendors, tide details, charter timings, licences, shipping arrangements and lodging must be verified against current records before any participant release. The draft itinerary is a transcription of working notes, not a confirmed reservation schedule.
 
-## Confirmed Project 005 source assignment
-
-The Founder confirmed that all May 2027 Alaska trips involving bears and razor clams are Project 005 — Tidal Arbitrage. The recovered HL-PROJ-004-labelled itinerary, development tracker, reservation tracker, resource/cost schedule and open-questions document are legacy-labelled source files for Project 005. Keep the original archive files intact; do not carry their retired Project 004 / Tidal Macnab labels into new portal content. Treat reservation statuses, costs and deadlines as historical planning notes until reconfirmed.
+No actual source files for HL-CORP-001 through HL-CORP-005 were located in the reviewed Library search. The corporate register records exist in Supabase, but all five file paths remain empty; do not represent the corporate documents as uploaded or available to participants.
