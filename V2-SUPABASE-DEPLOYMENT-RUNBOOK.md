@@ -162,3 +162,8 @@ The Founder confirmed all May 2027 Alaska bear and razor-clam materials belong t
 The register draws on the Project 005 working plan, December 17, 2026 email and attached plan, legacy trackers, and available Ninilchik Charters FareHarbor receipts. It flags contradictory Addie Camp status, Airbnb date discrepancy, approximate Gotta Fish clamming quote, unbooked Club Paris, unverified cooler rental, licensing / tags, gear packet, processing, hide sealing and shipping.
 
 FareHarbor booking #355920137 is for two black bear hunters on May 20, 2027. The June 19, 2026 receipt lists $2,227 and $4,454 processed and $2,227 still due; the stated deadline is January 1, 2027. No later payment receipt was found in the reviewed Gmail search, so this balance requires immediate verification and is not marked paid. A 2024 Kodiak-specific hunt packet was located but is not assumed to apply to the 2027 Whittier / Kenai trip. The correct current packet remains unverified.
+
+
+### Founder confirmation — Ninilchik Charters balance (December 30, 2026)
+
+The Founder confirmed the remaining $2,227.00 on Ninilchik Charters FareHarbor booking #355920137 is still outstanding. Record this as a confirmed unpaid balance, not merely a historic amount awaiting verification. The receipt's stated deadline is January 1, 2027. Do not initiate payment or contact the charter on the Founder's behalf without explicit instruction. Project 005 remains unpublished.
