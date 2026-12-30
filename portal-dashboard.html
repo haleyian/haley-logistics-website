@@ -184,6 +184,20 @@
    detail.replaceChildren();
    const title=el('h2',{},admin?'Project Settings':(p.project_number?'Project '+String(p.project_number).padStart(3,'0')+' — ':'')+p.name);
    detail.append(title);
+   const sectionNav=el('nav',{'aria-label':'Project sections'});
+   sectionNav.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px';
+   const availableSections=sectionDefs.filter(([key])=>admin||(p.sections||[]).some(s=>s.section_key===key));
+   availableSections.forEach(([key,label])=>{
+     const jump=el('a',{href:'#project-section-'+key},label);
+     jump.style.cssText='display:inline-block;padding:8px 11px;border:1px solid var(--line);font:700 10px var(--sans);letter-spacing:.07em;text-transform:uppercase';
+     jump.addEventListener('click',event=>{
+       event.preventDefault();
+       const target=detail.querySelector('#project-section-'+key);
+       if(target){target.scrollIntoView({behavior:'smooth',block:'start'});history.replaceState(null,'','#project-section-'+key)}
+     });
+     sectionNav.append(jump);
+   });
+   if(availableSections.length)detail.append(sectionNav);
    if(!admin&&p.summary){const summaryView=el('p',{},p.summary);summaryView.style.cssText='white-space:pre-wrap;line-height:1.7;color:var(--muted)';detail.append(summaryView)}
    if(!admin&&p.sections.length===0){detail.append(el('p',{class:'empty-note'},'Project information is being prepared. Please check back later.'))}
    function renderResources(container,key,body){
@@ -287,7 +301,7 @@
    for(const [key,label] of sectionDefs){
      const sec=(p.sections||[]).find(s=>s.section_key===key);
      if(!admin&&!sec)continue;
-     const wrap=el('div',{class:'section-editor'});wrap.append(el('h2',{},label));
+     const wrap=el('div',{class:'section-editor',id:'project-section-'+key});wrap.style.scrollMarginTop='24px';wrap.append(el('h2',{},label));
      if(key==='documents'||key==='gallery'){
        const fileArea=el('div',{class:'portal-resource-list'});
        const refreshFiles=async()=>{
