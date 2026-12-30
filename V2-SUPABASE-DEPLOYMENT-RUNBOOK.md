@@ -138,6 +138,11 @@ The live project register now contains the five known editions as unpublished dr
 
 ## Source-control caution: legacy Project 004 working files
 
-Recovered files labelled HL-PROJ-004 contain a May 16–27, 2027 Alaska itinerary and related planning for razor clamming, black bear and halibut operations. The same period is currently associated with Project 005 — Tidal Arbitrage, while Project 004 is now Project Tauntaun and the Tidal Macnab designation is retired. This mismatch has not been resolved by the Founder. Do not import or publish the legacy itinerary, tracker, cost schedule, or open-question content under either project until its intended assignment and currency are confirmed. Preserve original source files unchanged; historical booking statuses are not current confirmations.
+Recovered files labelled HL-PROJ-004 contain a May 16–27, 2027 Alaska itinerary and related planning for razor clamming, black bear and halibut operations. The same period is currently associated with Project 005 — Tidal Arbitrage, while Project 004 is now Project Tauntaun and the Tidal Macnab designation is retired. The Founder has confirmed that these May 2027 Alaska bear and razor-clam records belong to Project 005 — Tidal Arbitrage. They may be used as Project 005 source material, but historical booking statuses and deadlines still require current verification before being presented as confirmed. Preserve original source files unchanged; historical booking statuses are not current confirmations.
 
 The five corporate document register rows are present, but their `file_path` values are empty. No original HL-CORP-001 through HL-CORP-005 files were located in the reviewed Library search. Do not report those documents as uploaded, stored, or participant-accessible until actual files are located or approved final versions are supplied and uploaded.
+
+
+## Confirmed Project 005 source assignment
+
+The Founder confirmed that all May 2027 Alaska trips involving bears and razor clams are Project 005 — Tidal Arbitrage. The recovered HL-PROJ-004-labelled itinerary, development tracker, reservation tracker, resource/cost schedule and open-questions document are legacy-labelled source files for Project 005. Keep the original archive files intact; do not carry their retired Project 004 / Tidal Macnab labels into new portal content. Treat reservation statuses, costs and deadlines as historical planning notes until reconfirmed.
