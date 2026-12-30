@@ -11,7 +11,7 @@ The following setup steps have already been completed in the V2 project:
 
 - The dedicated Supabase project is created and connected to the V2 preview.
 - The Founder Auth account exists and has trusted `app_metadata.role = founder_admin`.
-- The project/content migrations 0001–0004 have been applied. Supabase migration history also records the private project storage and policy-hardening migrations.
+- The project/content migrations 0001–0004 have been applied. Supabase migration history also records private project storage, corporate-document storage, and policy-hardening migrations.
 - The `founder-users` Edge Function is deployed.
 - The Founder dashboard has successfully loaded the account list through that function.
 - The private `corporate-documents` bucket and `public.corporate_documents` register have been created. Five initial register rows are seeded; all are unpublished and have no files attached.
@@ -146,3 +146,10 @@ The five corporate document register rows are present, but their `file_path` val
 ## Confirmed Project 005 source assignment
 
 The Founder confirmed that all May 2027 Alaska trips involving bears and razor clams are Project 005 — Tidal Arbitrage. The recovered HL-PROJ-004-labelled itinerary, development tracker, reservation tracker, resource/cost schedule and open-questions document are legacy-labelled source files for Project 005. Keep the original archive files intact; do not carry their retired Project 004 / Tidal Macnab labels into new portal content. Treat reservation statuses, costs and deadlines as historical planning notes until reconfirmed.
+
+
+## Project 005 — Tidal Arbitrage source assignment
+
+The Founder confirmed that all May 2027 Alaska trip planning involving black bears and razor clams belongs to Project 005 — Tidal Arbitrage. Recovered files with legacy Project 004 / Tidal Macnab labels are source material for Project 005. Preserve the original archive files and filenames unchanged. New portal-facing material uses Project 005 — Tidal Arbitrage.
+
+The live Project 005 record now has a working summary and unpublished draft Project Information, Itinerary, and Documents sections. The draft itinerary transcribes the working May 16–27, 2027 plan: Anchorage; Soldotna / Ninilchik and razor-clam activity; Whittier; May 20–24 boat charter for black bear and halibut objectives; then Anchorage closeout and shipping buffer. Gallery remains a placeholder. All Project 005 and section publication flags remain false. Historical reservation statuses, costs, deadlines, vendor details, tide timing, charter timings, licences and shipping arrangements require current verification. The legacy source files have not been copied into the private Project 005 bucket.
