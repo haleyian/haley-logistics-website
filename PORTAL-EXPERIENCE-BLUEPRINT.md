@@ -101,3 +101,7 @@ The Founder experience should use the same portal shell, with a clear administra
 ### Corporate-document participant publication safeguard
 
 The live database now requires both `is_published = true` and `status = 'Issued'` for participant reads of corporate-document records and their private storage objects. `Under Review`, `Superseded`, and `Withdrawn` records remain Founder-only even if their publication flag is accidentally enabled. Founder access remains available for administration. Applied migration: `restrict_participant_corporate_documents_to_issued` (recorded in Supabase migration history).
+
+### Project register preparation and participant landing
+
+The live project register now contains the five known editions as unpublished drafts, in numerical display order: Project 001 — Project Inception; Project 002 — Project Jelly Roll; Project 003 — Project Offshore Assets; Project 004 — Project Tauntaun; Project 005 — Tidal Arbitrage. The register seed is tracked in migration `seed_known_project_register_drafts` / repository migration `0008_seed_known_project_register_drafts.sql`. No summaries, section content, itineraries, documents, or gallery items were fabricated. Participant RLS continues to hide all drafts. The participant dashboard now has a portal welcome panel, an explanatory empty state when no projects are published, and automatically opens the first published project when one becomes available. Founder project settings now include a display-order field.
