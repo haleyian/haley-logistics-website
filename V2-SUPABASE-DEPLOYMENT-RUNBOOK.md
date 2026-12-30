@@ -134,3 +134,10 @@ The live database now requires both `is_published = true` and `status = 'Issued'
 ### Project register preparation and participant landing
 
 The live project register now contains the five known editions as unpublished drafts, in numerical display order: Project 001 — Project Inception; Project 002 — Project Jelly Roll; Project 003 — Project Offshore Assets; Project 004 — Project Tauntaun; Project 005 — Tidal Arbitrage. The register seed is tracked in migration `seed_known_project_register_drafts` / repository migration `0008_seed_known_project_register_drafts.sql`. No summaries, section content, itineraries, documents, or gallery items were fabricated. Participant RLS continues to hide all drafts. The participant dashboard now has a portal welcome panel, an explanatory empty state when no projects are published, and automatically opens the first published project when one becomes available. Founder project settings now include a display-order field.
+
+
+## Source-control caution: legacy Project 004 working files
+
+Recovered files labelled HL-PROJ-004 contain a May 16–27, 2027 Alaska itinerary and related planning for razor clamming, black bear and halibut operations. The same period is currently associated with Project 005 — Tidal Arbitrage, while Project 004 is now Project Tauntaun and the Tidal Macnab designation is retired. This mismatch has not been resolved by the Founder. Do not import or publish the legacy itinerary, tracker, cost schedule, or open-question content under either project until its intended assignment and currency are confirmed. Preserve original source files unchanged; historical booking statuses are not current confirmations.
+
+The five corporate document register rows are present, but their `file_path` values are empty. No original HL-CORP-001 through HL-CORP-005 files were located in the reviewed Library search. Do not report those documents as uploaded, stored, or participant-accessible until actual files are located or approved final versions are supplied and uploaded.
