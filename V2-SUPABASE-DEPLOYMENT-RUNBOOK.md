@@ -11,9 +11,11 @@ The following setup steps have already been completed in the V2 project:
 
 - The dedicated Supabase project is created and connected to the V2 preview.
 - The Founder Auth account exists and has trusted `app_metadata.role = founder_admin`.
-- Migrations 0001, 0002, 0003, and 0004 have each been applied successfully in the Supabase SQL Editor.
+- The project/content migrations 0001–0004 have been applied. Supabase migration history also records the private project storage and policy-hardening migrations.
 - The `founder-users` Edge Function is deployed.
 - The Founder dashboard has successfully loaded the account list through that function.
+- The private `corporate-documents` bucket and `public.corporate_documents` register have been created. Five initial register rows are seeded; all are unpublished and have no files attached.
+- The Corporate Documents page is implemented at `corporate-documents.html` on `v2-development`.
 - The function's “Verify JWT with legacy secret” setting is OFF. The function performs its own bearer-token validation and Founder-role check.
 - Manual invitation email from the Founder's personal email is the chosen V1 workflow. No SMTP integration is configured.
 
@@ -28,12 +30,14 @@ The following setup steps have already been completed in the V2 project:
 
 ## Database migration reference
 
-The applied migrations, in order, are:
+The repository migration files, in order, are. Supabase migration history has been checked for the current project; do not rerun an already-applied migration.
 
 1. `0001_personnel_access.sql` — project and section tables, access overrides, helper functions, and RLS policies.
 2. `0002_content_import_and_function_grants.sql` — transactional content-import function and execute grants.
 3. `0003_draft_by_default.sql` — new projects and sections default to Draft.
 4. `0004_safe_content_import_visibility.sql` — new imported sections default to Draft and re-imports preserve existing publication settings.
+5. `0005_private_project_file_storage.sql` — private project file bucket and access policies.
+6. `0006_corporate_document_register.sql` — corporate document register, initial five records, private corporate file bucket, and Founder/participant read policies.
 
 If a future environment must be set up from scratch, apply these four files in numerical order to that environment's dedicated database. Do not apply them to the production database as part of V2 development.
 
@@ -85,7 +89,17 @@ Supabase's built-in sender is rate-limited and may restrict recipient addresses.
 - Participant reads require a published project, a published matching section, and permitted project/section access.
 - Signed download URLs expire after one hour. Anyone holding a currently valid signed URL can use it until expiry; avoid forwarding those links.
 - Per-file limit: 25 MB. Supabase Free storage quotas apply.
-- Apply migration `0005_private_project_file_storage.sql` once in the V2 project's SQL Editor. Do not apply it to the production database.
+- Bucket: `corporate-documents` (private, not public).
+- Founder-only upload, update, and delete. Participant reads require the corresponding document record to be published.
+- The register distinguishes document status from publication visibility. The five seeded records are currently unpublished; Issued status does not automatically publish them.
+- Per-file limit: 25 MB. Supabase Free storage quotas apply.
+
+## Corporate Documents page
+
+- Preview route: `corporate-documents.html`.
+- Founder can edit title, revision, status, description, and participant visibility; upload or replace a private file.
+- Participants can see only published records and access their attached file through a short-lived signed URL.
+- No original corporate policy files have yet been attached. Do not publish a record until its approved source file and metadata are verified.
 
 ## Outstanding verification
 
