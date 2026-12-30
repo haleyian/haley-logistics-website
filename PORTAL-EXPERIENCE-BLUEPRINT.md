@@ -1,0 +1,99 @@
+# Haley Logistics Co. — Private Personnel Portal Experience Blueprint
+
+**Status:** Working design / V2 development  
+**Branch:** `v2-development` only  
+**Production:** `public-homepage-direction` remains untouched  
+**Operating target:** $0/month; no paid services or subscriptions without the Founder's explicit approval.
+
+## Purpose
+
+The private portal is the working home for invited personnel. It should feel like a coherent, deliberately designed company operations environment—not an empty login page or a collection of disconnected database forms.
+
+Participants are read-only. The Founder controls all content, publication, document uploads, gallery uploads, and account administration. The portal must never expose unpublished content or files through hidden links alone; Supabase RLS and private storage remain the access boundary.
+
+## Participant navigation
+
+1. **Home / Personnel Dashboard**
+   - Welcome and signed-in identity.
+   - Short company notice / current operational message.
+   - Published project overview: project number, designation, concise summary, and status.
+   - Recent or highlighted updates only when a real update record exists; do not fabricate activity.
+   - Quick access to Projects, Corporate Documents, and account/sign-out.
+
+2. **Projects**
+   - A register of projects the participant is permitted to view.
+   - Each project opens a dedicated workspace with four consistent sections:
+     - **Project Information:** purpose, background, objectives, scope, dates/area where appropriate, participant-facing contacts and practical notes.
+     - **Itinerary:** dated schedule, travel and transport arrangements, accommodation, meeting/assembly details, contingencies, and current plan. Clearly label provisional versus confirmed information in the authored content.
+     - **Documents:** private downloadable project files, with useful titles, document IDs/revisions where supplied, descriptions, and file types. No participant upload controls.
+     - **Gallery:** curated project photographs and approved artwork, captions, and an accessible image-viewing layout. No participant upload controls.
+   - A project should not appear until published. A section should not appear until published and permitted.
+   - Empty or draft sections are not shown to participants.
+
+3. **Corporate Documents**
+   - Separate from project-specific Documents.
+   - A controlled register with document ID, title, revision, status, and participant download action where published.
+   - Initial known register:
+     - HL-CORP-001 — Corporate Operations Manual — Issued
+     - HL-CORP-002 — Master Corporate Document Register — Issued
+     - HL-CORP-003 — Expense Classification Policy — Under Review
+     - HL-CORP-004 — Participant Guidelines — Under Review
+     - HL-CORP-005 — Corporate Disclosures — Under Review
+   - Status and participant visibility are separate controls. Under Review items default to Founder-only until expressly published. Issued items are not automatically visible unless the Founder publishes them.
+   - Founder controls uploads, revisions, status, ordering, and publication. Participants are read-only.
+
+4. **Account**
+   - Signed-in email / identity.
+   - Sign out.
+   - Password recovery entry point / instructions consistent with the supported Supabase Auth flow.
+   - No profile editing or participant-upload workflow in V1.
+
+## Founder administration
+
+The Founder experience should use the same portal shell, with a clear administration area that participants never see.
+
+- **Project Register:** create, edit, order, draft/publish, and archive or withdraw projects without deleting historical content.
+- **Project Workspace Editor:** edit the summary and all four sections; save drafts; preview participant presentation; publish each section independently; publish/unpublish the project.
+- **Project Files:** Founder-only upload, replace, reorder, describe, and remove documents/gallery images in private storage. Preserve the current 25 MB per-file limit unless the platform limit changes.
+- **Corporate Documents Register:** create and edit document metadata; upload/replace files; maintain revisions; set status; publish/unpublish each document.
+- **Personnel Administration:** generate manual invitation links; list accounts; suspend/reactivate/deactivate participants.
+- **Access Administration:** retain the existing future-ready project and section access override model. At launch, participants receive all published projects/sections by default unless the Founder applies an explicit restriction.
+- **Portal Notices:** provide a controlled place for current notices, only if implemented with its own RLS and publication controls.
+
+## Content and visual direction
+
+- Preserve the existing Haley Logistics visual language: warm off-white backgrounds, industrial slate/ink typography, restrained safety-orange accents, fine rules, and corporate field-operations tone.
+- Keep the experience practical and information-dense without looking like a generic SaaS admin template.
+- Use a clear hierarchy: portal home → project register → project workspace → section.
+- Design for desktop first but fully responsive on tablet and mobile.
+- Use document rows/cards with ID/title/revision/status, rather than exposing raw storage filenames.
+- Keep navigation consistent and make the participant view visibly distinct from Founder-only controls.
+- Use real project material and approved imagery; do not invent trip details, contacts, schedules, or policies to fill space.
+
+## Content inventory and known reconciliation items
+
+- The live V2 database currently contains one project record: Project 005 — Tidal Arbitrage. It is Draft/unpublished and has no section records.
+- The public project register separately lists Project 004 — Project Tauntaun and Project 005 — Project Tidal Arbitrage.
+- Recovered Library materials include Project 004 — The Tidal Macnab working plan, itinerary/reservation tracker, resource/cost schedule, development tracker, and open-questions list.
+- These records are not interchangeable. Do not import Project 004 material into Project 005 or rename either project without the Founder's direction. Resolve the relationship between Project 004 / Tauntaun / Tidal Macnab before publishing project content.
+- The five corporate-document entries above are known, but the complete original files for the series have not yet been verified in the Library. Do not fabricate final policy text or claim a file is saved unless verified.
+
+## Build sequence
+
+1. **Portal shell and navigation:** participant home, project register, project workspace navigation, Corporate Documents entry, and Founder-only admin navigation.
+2. **Content model:** structured corporate document records and controlled metadata; maintain the four existing project sections.
+3. **Founder content tools:** document register management, file upload/replacement, ordering, preview, and publication controls.
+4. **Participant presentation:** polished dashboard, project workspaces, document library, and gallery.
+5. **Populate content:** recover and verify existing source documents, reconcile project designations, then enter approved content.
+6. **Security and release review:** verify RLS, private storage, participant read-only behavior, and unpublished-content isolation using a disposable account—not repeated ad hoc requests to a real participant.
+7. **Founder review and explicit release approval:** keep everything on the V2 preview until approved.
+
+## Non-negotiable implementation guardrails
+
+- Work only on `v2-development`; never modify or deploy production as part of this work.
+- No secret/service-role keys in browser code or Git.
+- No public storage bucket for private material.
+- No participant uploads or approval workflow in V1.
+- No SMTP integration or paid email provider.
+- No paid infrastructure without explicit approval.
+- Do not mark the portal production-ready until security and account-flow checks are complete.
