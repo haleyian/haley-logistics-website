@@ -97,3 +97,7 @@ The Founder experience should use the same portal shell, with a clear administra
 - No SMTP integration or paid email provider.
 - No paid infrastructure without explicit approval.
 - Do not mark the portal production-ready until security and account-flow checks are complete.
+
+### Corporate-document participant publication safeguard
+
+The live database now requires both `is_published = true` and `status = 'Issued'` for participant reads of corporate-document records and their private storage objects. `Under Review`, `Superseded`, and `Withdrawn` records remain Founder-only even if their publication flag is accidentally enabled. Founder access remains available for administration. Applied migration: `restrict_participant_corporate_documents_to_issued` (recorded in Supabase migration history).
