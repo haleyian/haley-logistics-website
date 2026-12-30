@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Corporate Documents | Haley Logistics Co.</title><link rel="icon" type="image/svg+xml" href="favicon.svg?v=1"><link rel="stylesheet" href="styles.css?v=v2-review-3">
+<style>
+.portal-wrap{padding:42px 0 90px}.portal-top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:22px}.portal-top p{margin:6px 0 0;color:var(--muted)}.doc-list{display:grid;gap:14px;margin-top:26px}.doc-card{border:1px solid var(--line);background:rgba(255,255,255,.45);padding:20px 22px}.doc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}.doc-id{font-size:11px;font-weight:700;letter-spacing:.15em;color:var(--muted)}.doc-title{font:400 23px/1.3 var(--serif);margin:5px 0 8px}.doc-meta{font-size:12px;color:var(--muted)}.doc-status{display:inline-block;border:1px solid var(--line);padding:4px 9px;font-size:10px;letter-spacing:.1em;text-transform:uppercase}.doc-status.issued{border-color:#849a85;color:#426a48}.doc-download{display:inline-block;margin-top:14px;padding:10px 14px;background:var(--ink);color:white;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.doc-download:hover{color:white;background:#454842}.admin-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:16px}.admin-fields label{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}.admin-fields input,.admin-fields select,.admin-fields textarea{width:100%;padding:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font:14px var(--sans)}.admin-fields textarea{min-height:65px}.wide{grid-column:1/-1}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.btn{border:0;background:var(--ink);color:white;padding:11px 15px;font:700 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}.btn.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.5}.status{min-height:22px;color:#286344;font-size:13px;margin-top:18px}.status.error{color:#a33}.note{color:var(--muted);font-size:13px;line-height:1.55}.admin-panel{margin-top:32px;padding:22px;border:1px solid var(--line);background:rgba(255,255,255,.35)}@media(max-width:650px){.admin-fields{grid-template-columns:1fr}.wide{grid-column:auto}.doc-title{font-size:21px}}
+</style></head><body>
+<header class="site-header"><div class="shell header-main"><a class="brand" href="index.html"><span class="monogram">HL</span><span class="brand-divider"></span><span class="brand-name">HALEY LOGISTICS CO.<small>PRIVATE OPERATIONS</small></span></a><div class="header-tagline"><span class="tagline-mark">∕∕</span><span>Planning What the Founder Wants Since 2021.</span></div></div><div class="nav-rule"><div class="shell nav-container"><details class="mobile-menu"><summary aria-label="Open navigation menu"><span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></summary><div class="mobile-menu-panel"><nav aria-label="Portal navigation"><a href="portal-dashboard.html">Project Dashboard</a><a class="active" href="corporate-documents.html">Corporate Documents</a><div class="menu-divider"></div><a href="personnel-access.html">Sign Out / Personnel Access</a></nav></div></details></div></div></header>
+<main class="shell portal-wrap"><div class="portal-top"><div><p class="small-label">RESTRICTED AREA / CONTROLLED DOCUMENTS</p><h1>Corporate Documents</h1><p id="identity">Checking access…</p></div><a class="btn secondary" href="portal-dashboard.html">Project Dashboard</a></div>
+<p class="note" style="max-width:850px;margin-top:22px">Central register of controlled company documents. Document status and participant visibility are maintained separately. Only documents expressly published by the Founder are available to participants.</p>
+<div id="documents" class="doc-list"><p class="note">Loading register…</p></div>
+<section id="admin" class="admin-panel" hidden><h2 style="font:700 15px var(--sans);letter-spacing:.1em;text-transform:uppercase">Founder Document Control</h2><p class="note">Update metadata and publication status, or upload a controlled document. Existing files remain private; replacement uploads are stored in the private corporate-documents bucket.</p><div id="admin-list" class="doc-list"></div></section><p id="status" class="status" role="status" aria-live="polite"></p></main>
+<footer class="site-footer"><div class="shell footer-inner"><span>HALEY LOGISTICS CO.</span><span>Planning Ahead. Explaining Later.</span></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script>
+(async()=>{
+const status=document.getElementById('status'), say=(m,e=false)=>{status.textContent=m;status.className='status'+(e?' error':'')};
+if(!window.supabase||!window.HALEY_SUPABASE_URL||!window.HALEY_SUPABASE_PUBLISHABLE_KEY){say('Portal connection unavailable.',true);return}
+const db=window.supabase.createClient(window.HALEY_SUPABASE_URL,window.HALEY_SUPABASE_PUBLISHABLE_KEY);
+const {data:{session},error:sessionError}=await db.auth.getSession();
+if(sessionError||!session){location.replace('personnel-access.html');return}
+document.getElementById('identity').textContent='Signed in as '+(session.user.email||'authorized participant');
+const {data:adminData,error:adminError}=await db.rpc('is_founder_admin');
+if(adminError){say('Could not verify account permissions.',true);return}
+const isAdmin=!!adminData;document.getElementById('admin').hidden=!isAdmin;
+db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.replace('personnel-access.html')});
+const esc=s=>String(s??'');
+async function load(){
+const {data,error}=await db.from('corporate_documents').select('*').order('sort_order').order('document_id');
+if(error){say('Could not load corporate register: '+error.message,true);return}
+const host=document.getElementById('documents');host.replaceChildren();
+if(!data?.length){host.append(Object.assign(document.createElement('p'),{className:'note',textContent:'No corporate documents are currently registered.'}));return}
+for(const d of data){
+const card=document.createElement('article');card.className='doc-card';
+const head=document.createElement('div');head.className='doc-head';
+const left=document.createElement('div');const id=document.createElement('div');id.className='doc-id';id.textContent=d.document_id;
+const title=document.createElement('h2');title.className='doc-title';title.textContent=d.title;
+const meta=document.createElement('div');meta.className='doc-meta';meta.textContent='Revision '+d.revision;
+left.append(id,title,meta);const badge=document.createElement('span');badge.className='doc-status'+(d.status==='Issued'?' issued':'');badge.textContent=d.status;head.append(left,badge);card.append(head);
+if(d.description){const desc=document.createElement('p');desc.className='note';desc.textContent=d.description;card.append(desc)}
+if(d.file_path){
+const {data:signed,error:signedError}=await db.storage.from('corporate-documents').createSignedUrl(d.file_path,3600);
+if(!signedError&&signed?.signedUrl){const a=document.createElement('a');a.className='doc-download';a.href=signed.signedUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open Controlled Document';card.append(a)}
+}else if(isAdmin){const n=document.createElement('p');n.className='note';n.textContent='No file uploaded yet.';card.append(n)}
+host.append(card);
+}
+if(isAdmin)renderAdmin(data);
+}
+function field(label,control,wide=false){const wrap=document.createElement('div');if(wide)wrap.className='wide';const l=document.createElement('label');l.textContent=label;wrap.append(l,control);return wrap}
+function input(value,type='text'){const n=document.createElement('input');n.type=type;n.value=value??'';return n}
+function renderAdmin(data){
+const host=document.getElementById('admin-list');host.replaceChildren();
+data.forEach(d=>{
+const card=document.createElement('article');card.className='doc-card';
+const h=document.createElement('h3');h.className='doc-title';h.textContent=d.document_id+' — '+d.title;card.append(h);
+const grid=document.createElement('div');grid.className='admin-fields';
+const title=input(d.title),rev=input(d.revision),desc=document.createElement('textarea');desc.value=d.description||'';
+const statusSel=document.createElement('select');['Issued','Under Review','Superseded','Withdrawn'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;statusSel.append(o)});statusSel.value=d.status;
+const publish=document.createElement('select');[['false','Founder only / Draft'],['true','Published to participants']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;publish.append(o)});publish.value=String(d.is_published);
+grid.append(field('Title',title),field('Revision',rev),field('Status',statusSel),field('Visibility',publish),field('Description',desc,true));
+const picker=input('','file');picker.accept='.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv';
+grid.append(field('Upload / replace file (25 MB max)',picker,true));card.append(grid);
+const actions=document.createElement('div');actions.className='actions';
+const save=document.createElement('button');save.className='btn';save.textContent='Save Document Record';
+save.onclick=async()=>{
+if(!title.value.trim()||!rev.value.trim()){say('Title and revision are required.',true);return}
+save.disabled=true;
+try{
+let filePath=d.file_path;
+const file=picker.files?.[0];
+if(file){
+if(file.size>25*1024*1024)throw new Error('File exceeds 25 MB.');
+const safe=file.name.replace(/[^a-zA-Z0-9._-]+/g,'_').slice(-150)||'document';
+const newPath=d.document_id+'/'+crypto.randomUUID()+'-'+safe;
+const {error:uploadError}=await db.storage.from('corporate-documents').upload(newPath,file,{upsert:false,contentType:file.type||'application/octet-stream'});
+if(uploadError)throw uploadError;
+filePath=newPath;
+}
+const {error:updateError}=await db.from('corporate_documents').update({title:title.value.trim(),revision:rev.value.trim(),status:statusSel.value,description:desc.value,file_path:filePath,is_published:publish.value==='true',updated_at:new Date().toISOString()}).eq('id',d.id);
+if(updateError){if(file&&filePath!==d.file_path)await db.storage.from('corporate-documents').remove([filePath]);throw updateError}
+if(file&&d.file_path)await db.storage.from('corporate-documents').remove([d.file_path]);
+say(d.document_id+' updated.');await load();
+}catch(e){say('Save failed: '+(e.message||'unknown error'),true)}
+finally{save.disabled=false}
+};
+actions.append(save);card.append(actions);host.append(card);
+});
+}
+await load();
+})();
+</script></body></html>
