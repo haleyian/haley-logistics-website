@@ -105,3 +105,12 @@ The live database now requires both `is_published = true` and `status = 'Issued'
 ### Project register preparation and participant landing
 
 The live project register now contains the five known editions as unpublished drafts, in numerical display order: Project 001 — Project Inception; Project 002 — Project Jelly Roll; Project 003 — Project Offshore Assets; Project 004 — Project Tauntaun; Project 005 — Tidal Arbitrage. The register seed is tracked in migration `seed_known_project_register_drafts` / repository migration `0008_seed_known_project_register_drafts.sql`. No summaries, section content, itineraries, documents, or gallery items were fabricated. Participant RLS continues to hide all drafts. The participant dashboard now has a portal welcome panel, an explanatory empty state when no projects are published, and automatically opens the first published project when one becomes available. Founder project settings now include a display-order field.
+
+
+## Legacy source reconciliation — Project 004 / Project 005
+
+A review of the recovered files named `HL-PROJ-004-Development-Tracker.xlsx`, `HL-PROJ-004-Operational-Itinerary-Reservation-Tracker.xlsx`, `HL-PROJ-004-Tidal-Macnab-Working-Plan.xlsx`, `HL-PROJ-004-Tidal-Macnab-Resource-Cost-Schedule.xlsx`, and `HL-PROJ-004-Open-Questions-and-To-Do-List.docx` found that their operational content describes a May 16–27, 2027 Alaska trip (Anchorage, Soldotna/Ninilchik, Whittier, Ninilchik Charters; razor clamming, black bear and halibut). That date window overlaps the currently identified Project 005 — Tidal Arbitrage, while the files are labelled Project 004 and use the retired Tidal Macnab designation.
+
+This is a material source-control conflict, not a confirmed reassignment. Do not import these records into Project 004 or Project 005, publish them, or change their original files/names until the Founder confirms their intended project assignment and whether the itinerary/objectives remain current. Treat them as restricted legacy working material. In particular, their booking statuses and deadlines are historical planning statements and must not be presented as current confirmations.
+
+No actual source files for HL-CORP-001 through HL-CORP-005 were located in the reviewed Library search. The register records exist in Supabase, but all five file paths remain empty; do not represent the corporate documents as uploaded or available to participants.
