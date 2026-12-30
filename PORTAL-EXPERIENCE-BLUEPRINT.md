@@ -55,7 +55,7 @@ The Founder experience should use the same portal shell, with a clear administra
 - **Project Register:** create, edit, order, draft/publish, and archive or withdraw projects without deleting historical content.
 - **Project Workspace Editor:** edit the summary and all four sections; save drafts; preview participant presentation; publish each section independently; publish/unpublish the project.
 - **Project Files:** Founder-only upload, replace, reorder, describe, and remove documents/gallery images in private storage. Preserve the current 25 MB per-file limit unless the platform limit changes.
-- **Corporate Documents Register:** create and edit document metadata; upload/replace files; maintain revisions; set status; publish/unpublish each document.
+- **Corporate Documents Register:** implemented at `corporate-documents.html`; seeded records, metadata/revision/status controls, private file upload/replacement, and separate publication controls. Founder-only management; participant read access is limited to published records and their private files.
 - **Personnel Administration:** generate manual invitation links; list accounts; suspend/reactivate/deactivate participants.
 - **Access Administration:** retain the existing future-ready project and section access override model. At launch, participants receive all published projects/sections by default unless the Founder applies an explicit restriction.
 - **Portal Notices:** provide a controlled place for current notices, only if implemented with its own RLS and publication controls.
@@ -81,9 +81,9 @@ The Founder experience should use the same portal shell, with a clear administra
 ## Build sequence
 
 1. **Portal shell and navigation:** participant home, project register, project workspace navigation, Corporate Documents entry, and Founder-only admin navigation.
-2. **Content model:** structured corporate document records and controlled metadata; maintain the four existing project sections.
-3. **Founder content tools:** document register management, file upload/replacement, ordering, preview, and publication controls.
-4. **Participant presentation:** polished dashboard, project workspaces, document library, and gallery.
+2. **Content model:** implemented the `corporate_documents` register and private `corporate-documents` storage bucket through migration `0006_corporate_document_register.sql`; five initial records are seeded as unpublished. Maintain the four existing project sections.
+3. **Founder content tools:** corporate document metadata, revision, status, file upload/replacement, and publication controls are implemented. Remaining: ordering UI and more complete participant presentation.
+4. **Participant presentation:** corporate document register page is implemented; remaining work includes a more complete participant home/dashboard and project workspace presentation.
 5. **Populate content:** recover and verify existing source documents, reconcile project designations, then enter approved content.
 6. **Security and release review:** verify RLS, private storage, participant read-only behavior, and unpublished-content isolation using a disposable account—not repeated ad hoc requests to a real participant.
 7. **Founder review and explicit release approval:** keep everything on the V2 preview until approved.
