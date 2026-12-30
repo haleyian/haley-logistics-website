@@ -120,3 +120,12 @@ The V2 database now contains a working Project 005 summary and unpublished draft
 All Project 005 content remains unpublished and participant-invisible. Source booking statuses, costs, deadlines, vendors, tide details, charter timings, licences, shipping arrangements and lodging must be verified against current records before any participant release. The draft itinerary is a transcription of working notes, not a confirmed reservation schedule.
 
 No actual source files for HL-CORP-001 through HL-CORP-005 were located in the reviewed Library search. The corporate register records exist in Supabase, but all five file paths remain empty; do not represent the corporate documents as uploaded or available to participants.
+
+
+### Project 005 source reconciliation and Founder working register
+
+The Founder confirmed all May 2027 Alaska bear and razor-clam material belongs to Project 005 — Tidal Arbitrage. The V2 database now contains a consolidated Project 005 summary, Project Information, working itinerary, and a detailed Founder working register in the draft Documents section. All remain unpublished; Gallery remains a placeholder. Original legacy-labelled archive files are unchanged.
+
+The consolidated register incorporates the recovered Project_005_Tidal_Arbitrage_Working_Plan.docx, the December 17, 2026 email and attached Project Tidal Arbitrage.docx, the legacy Project 004 trackers and open-questions document, and available Ninilchik Charters FareHarbor receipts. It distinguishes reported bookings, recorded payments, estimates and unresolved items. Key reconciliation points: the December 17 email says all hotels and clamming are booked; the working plan records Addie Camp as booked in one place and unbooked in another; Anchorage Airbnb dates differ (May 24–27 versus May 24–26); Club Paris remains unbooked in the reviewed plan; and the Gotta Fish clamming quote remains approximate.
+
+Ninilchik Charters FareHarbor booking #355920137 is supported by the June 16, 2026 rebooking notice and June 19, 2026 payment receipt. The booking is for two black bear hunters on May 20, 2027. The June 19 receipt lists $2,227 and $4,454 payments processed and $2,227 still due, with payment due January 1 of the hunt year. No later payment receipt was found in the reviewed Gmail search. The outstanding amount is therefore flagged for immediate verification, not assumed paid. The correct current 2027 Whittier / Kenai hunt packet has not been located; a 2024 Kodiak-specific packet is not to be treated as applicable.
