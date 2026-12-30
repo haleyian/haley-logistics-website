@@ -72,10 +72,10 @@ The Founder experience should use the same portal shell, with a clear administra
 
 ## Content inventory and known reconciliation items
 
-- The live V2 database currently contains one project record: Project 005 — Tidal Arbitrage. It is Draft/unpublished and has no section records.
-- The public project register separately lists Project 004 — Project Tauntaun and Project 005 — Project Tidal Arbitrage.
-- Recovered Library materials include Project 004 — The Tidal Macnab working plan, itinerary/reservation tracker, resource/cost schedule, development tracker, and open-questions list.
-- These records are not interchangeable. Do not import Project 004 material into Project 005 or rename either project without the Founder's direction. Resolve the relationship between Project 004 / Tauntaun / Tidal Macnab before publishing project content.
+- Haley Logistics Co. has completed four trips. The project register should reflect those four completed projects as historical company activity.
+- Project 005 — Tidal Arbitrage is the next planned trip, scheduled for May 2027. It is currently Draft/unpublished in the V2 database and has no section records; retain that unpublished state while its participant-facing content is prepared.
+- Project 004 is Project Tauntaun. Do not use the retired “The Tidal Macnab” designation in portal content, navigation, project labels, or new working documentation.
+- Existing recovered Project 004 working materials may still contain the retired designation in their original filenames or historical records. Do not silently rewrite or import those records. Treat them as legacy source material and only bring forward content after checking it against the current Project 004 designation and the Founder's approved details.
 - The five corporate-document entries above are known, but the complete original files for the series have not yet been verified in the Library. Do not fabricate final policy text or claim a file is saved unless verified.
 
 ## Build sequence
