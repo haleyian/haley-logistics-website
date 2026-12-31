@@ -137,7 +137,7 @@
            action.onclick=async()=>{
              const prompt=user.suspended
                ?'Reactivate '+user.email+'?'
-               :'Suspend '+user.email+'? Suspension blocks future sign-ins and token refreshes; an already active session may remain usable until its access token expires.';
+               :'Suspend '+user.email+'? Suspension blocks new sign-ins and protected data access, and the portal checks account status on a 15-second interval and when the page becomes visible.';
              if(!confirm(prompt))return;
              action.disabled=true;
              try{await callAdmin(user.suspended?'reactivate':'suspend',{user_id:user.id});say('Account updated.');await loadUsers()}
