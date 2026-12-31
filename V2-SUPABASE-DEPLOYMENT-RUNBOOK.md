@@ -276,3 +276,8 @@ The tested participant RLS read and write boundaries, invitation/password setup,
 ### Participant password-reset completion (December 31, 2026)
 
 The Founder confirmed that the disposable participant account received and completed the password-reset flow using the Personnel Access page. The recovery link opened the password-setting form, the new password was accepted, and the flow rejected reuse of the account's previous password. This completes the participant-inbox delivery and password-update test. The password itself is intentionally not recorded in this runbook. The account's live Auth state was checked after the report; its suspension status and sign-in timestamp are recorded in the verification evidence.
+
+
+### Participant account deactivation test (December 31, 2026)
+
+The Founder confirmed deactivation of the disposable participant account through the V2 Founder dashboard. A follow-up read-only query of `auth.users` returned no row for `haleylogisticsfounder@gmail.com`, confirming the Auth user was deleted. The Founder administrator account remains present in Auth with its trusted Founder role. This verifies the destructive deactivation path against the disposable account only. Re-invitation of the same email address is the next verification step; do not mark reinvitation as tested until a new invitation is generated and redeemed.
