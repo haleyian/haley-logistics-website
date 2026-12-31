@@ -271,3 +271,8 @@ The Founder performed a live suspension while the disposable participant's Incog
 ### Release posture
 
 The tested participant RLS read and write boundaries, invitation/password setup, sign-in, suspension, reactivation, and live dashboard session kick-out have passed their recorded checks. This does **not** establish full release readiness. Keep the V2 preview on `v2-development`, keep the production branch and production website untouched, retain the $0/month constraint, and keep all project and corporate records unpublished until the Founder explicitly approves release. Do not invite real participants or upload private project materials until the remaining account-flow checks and security decisions above are resolved.
+
+
+### Participant password-reset completion (December 31, 2026)
+
+The Founder confirmed that the disposable participant account received and completed the password-reset flow using the Personnel Access page. The recovery link opened the password-setting form, the new password was accepted, and the flow rejected reuse of the account's previous password. This completes the participant-inbox delivery and password-update test. The password itself is intentionally not recorded in this runbook. The account's live Auth state was checked after the report; its suspension status and sign-in timestamp are recorded in the verification evidence.
