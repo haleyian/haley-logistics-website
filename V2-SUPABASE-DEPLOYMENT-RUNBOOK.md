@@ -232,3 +232,42 @@ A post-migration advisor run completed security, performance, and health checks.
 - Existing performance warnings for repeated auth calls in the two override SELECT policies and multiple permissive policies on tables where Founder management policies coexist with participant read policies. These are not evidence of an access leak; address only with a reviewed policy refactor and regression tests.
 
 The remaining release checks are live-browser verification of suspended-session clearing, password-reset submission/delivery to a participant inbox, and a final organized review. Keep all project and corporate records unpublished until the Founder approves release. The test participant account has been reactivated and can be reused for the final browser verification.
+
+
+## Final security verification addendum (December 31, 2026)
+
+This addendum supersedes earlier statements in this runbook that describe the invitation, suspension, reactivation, or live-session checks as still outstanding.
+
+### Confirmed participant account lifecycle
+
+The disposable participant account completed invitation redemption, first-password setup, sign-in, suspension, and reactivation. The Founder suspended the account while its Incognito portal session was open; the browser was observed to return to Personnel Access. A subsequent live Auth query confirmed the account is reactivated (`banned_until IS NULL`), remains email-confirmed, and retains its prior sign-in record. The account remains a standard participant, not a Founder administrator.
+
+### Participant write-protection regression test
+
+A transaction-scoped test used the disposable participant's Auth identity and temporary published project/section fixtures. The participant could read the published fixtures, confirming the test was exercising visible rows. The following attempts were then made under the `authenticated` role:
+
+- Project INSERT: blocked by row-level security.
+- Project UPDATE: zero rows affected.
+- Project DELETE: zero rows affected.
+- Section INSERT: blocked by row-level security.
+- Section UPDATE: zero rows affected.
+- Section DELETE: zero rows affected.
+
+The fixture and all test operations were rolled back. No test project or section was retained. This verifies database write protection for projects and sections, not just hidden Founder controls in the interface.
+
+### Browser session enforcement
+
+The Founder performed a live suspension while the disposable participant's Incognito session was open and confirmed the browser was kicked back to Personnel Access. The Auth record was subsequently checked and reactivated. This confirms the deployed page-side session enforcement for the tested dashboard session. Database RLS checks remain the security boundary for protected data requests. Previously downloaded files and already-issued signed URLs cannot be recalled; a signed URL remains usable until its expiry.
+
+### Current release blockers and limits
+
+1. **Password reset to a participant inbox:** the Personnel Access page calls Supabase's password-reset flow, but delivery to an ordinary participant address and successful password-update submission have not been verified. The Founder-address reset email was previously received and its link opened the password-setting form; that is not a participant delivery test.
+2. **Participant deactivation:** the Founder Edge Function includes a destructive deactivation action, but this has not been live-tested against a disposable account. Do not use a real participant account for this test.
+3. **Leaked-password protection:** Supabase Auth's leaked-password protection remains disabled. This is an outstanding security-hardening item; it has not been enabled.
+4. **Security advisor findings:** four authenticated-callable `SECURITY DEFINER` functions remain flagged: `can_view_project`, `can_view_project_section`, `is_founder_admin`, and `is_portal_user_active`. Each currently has an empty `search_path` setting and is used by RLS and/or the portal. Do not revoke execute grants without a reviewed refactor and regression testing.
+5. **Performance advisor findings:** two override SELECT policies have repeated auth-call warnings, and multiple permissive policies reflect the separate Founder management and participant read paths. Treat these as optimization work, not permission to remove or merge policies without regression tests.
+6. **Migration provenance:** the original mismatch between numbered migration files and live migration-history records remains an audit issue. Do not replay migrations `0001`–`0004` or edit history rows to force a match.
+
+### Release posture
+
+The tested participant RLS read and write boundaries, invitation/password setup, sign-in, suspension, reactivation, and live dashboard session kick-out have passed their recorded checks. This does **not** establish full release readiness. Keep the V2 preview on `v2-development`, keep the production branch and production website untouched, retain the $0/month constraint, and keep all project and corporate records unpublished until the Founder explicitly approves release. Do not invite real participants or upload private project materials until the remaining account-flow checks and security decisions above are resolved.
