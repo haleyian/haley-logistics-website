@@ -170,25 +170,21 @@ The live database now requires both `is_published = true` and `status = 'Issued'
 
 The live project register now contains the five known editions as unpublished drafts, in numerical display order: Project 001 — Project Inception; Project 002 — Project Jelly Roll; Project 003 — Project Offshore Assets; Project 004 — Project Tauntaun; Project 005 — Tidal Arbitrage. The register seed is tracked in migration `seed_known_project_register_drafts` / repository migration `0008_seed_known_project_register_drafts.sql`. No summaries, section content, itineraries, documents, or gallery items were fabricated. Participant RLS continues to hide all drafts. The participant dashboard now has a portal welcome panel, an explanatory empty state when no projects are published, and automatically opens the first published project when one becomes available. Founder project settings now include a display-order field.
 
-
 ## Source-control caution: legacy Project 004 working files
 
 Recovered files labelled HL-PROJ-004 contain a May 16–27, 2027 Alaska itinerary and related planning for razor clamming, black bear and halibut operations. The same period is currently associated with Project 005 — Tidal Arbitrage, while Project 004 is now Project Tauntaun and the Tidal Macnab designation is retired. The Founder has confirmed that these May 2027 Alaska bear and razor-clam records belong to Project 005 — Tidal Arbitrage. They may be used as Project 005 source material, but historical booking statuses and deadlines still require current verification before being presented as confirmed. Preserve original source files unchanged; historical booking statuses are not current confirmations.
 
 The five corporate document register rows are present, but their `file_path` values are empty. No original HL-CORP-001 through HL-CORP-005 files were located in the reviewed Library search. Do not report those documents as uploaded, stored, or participant-accessible until actual files are located or approved final versions are supplied and uploaded.
 
-
 ## Confirmed Project 005 source assignment
 
 The Founder confirmed that all May 2027 Alaska trips involving bears and razor clams are Project 005 — Tidal Arbitrage. The recovered HL-PROJ-004-labelled itinerary, development tracker, reservation tracker, resource/cost schedule and open-questions document are legacy-labelled source files for Project 005. Keep the original archive files intact; do not carry their retired Project 004 / Tidal Macnab labels into new portal content. Treat reservation statuses, costs and deadlines as historical planning notes until reconfirmed.
-
 
 ## Project 005 — Tidal Arbitrage source assignment
 
 The Founder confirmed that all May 2027 Alaska trip planning involving black bears and razor clams belongs to Project 005 — Tidal Arbitrage. Recovered files with legacy Project 004 / Tidal Macnab labels are source material for Project 005. Preserve the original archive files and filenames unchanged. New portal-facing material uses Project 005 — Tidal Arbitrage.
 
 The live Project 005 record now has a working summary and unpublished draft Project Information, Itinerary, and Documents sections. The draft itinerary transcribes the working May 16–27, 2027 plan: Anchorage; Soldotna / Ninilchik and razor-clam activity; Whittier; May 20–24 boat charter for black bear and halibut objectives; then Anchorage closeout and shipping buffer. Gallery remains a placeholder. All Project 005 and section publication flags remain false. Historical reservation statuses, costs, deadlines, vendor details, tide timing, charter timings, licences and shipping arrangements require current verification. The legacy source files have not been copied into the private Project 005 bucket.
-
 
 ## Project 005 — Tidal Arbitrage working content
 
@@ -198,11 +194,9 @@ The register draws on the Project 005 working plan, December 17, 2026 email and 
 
 FareHarbor booking #355920137 is for two black bear hunters on May 20, 2027. The June 19, 2026 receipt lists $2,227 and $4,454 processed and $2,227 still due; the stated deadline is January 1, 2027. No later payment receipt was found in the reviewed Gmail search, so this balance requires immediate verification and is not marked paid. A 2024 Kodiak-specific hunt packet was located but is not assumed to apply to the 2027 Whittier / Kenai trip. The correct current packet remains unverified.
 
-
 ### Founder confirmation — Ninilchik Charters balance (December 30, 2026)
 
 The Founder confirmed the remaining $2,227.00 on Ninilchik Charters FareHarbor booking #355920137 is still outstanding. Record this as a confirmed unpaid balance, not merely a historic amount awaiting verification. The receipt's stated deadline is January 1, 2027. Do not initiate payment or contact the charter on the Founder's behalf without explicit instruction. Project 005 remains unpublished.
-
 
 ## Participant suspension enforcement and browser-session handling (December 31, 2026)
 
@@ -222,7 +216,7 @@ The portal dashboard and Corporate Documents page now call the active-account ch
 - `f00c61c` — Corporate Documents active-session check
 - `831fd21` — updated suspension confirmation text
 
-These checks materially improve revocation, but a live browser test of the 15-second/visibility behavior after a real suspension has not yet been completed. Database RLS remains the enforcement boundary for new protected data requests. Previously downloaded files or signed URLs already issued before suspension cannot be recalled; signed URLs remain usable until their expiry. Do not describe the system as instant revocation of already-downloaded material.
+These checks materially improve revocation, but a live browser test of the 15-second/visibility behavior after a real suspension has not yet been completed. Database RLS remains the enforcement boundary for new protected data requests. Previously downloaded files or signed URLs already issued before suspension cannot be recalled; signed URLs remain usable until expiry. Do not describe the system as instant revocation of already-downloaded material.
 
 ### Current Supabase advisor findings
 
@@ -232,7 +226,6 @@ A post-migration advisor run completed security, performance, and health checks.
 - Existing performance warnings for repeated auth calls in the two override SELECT policies and multiple permissive policies on tables where Founder management policies coexist with participant read policies. These are not evidence of an access leak; address only with a reviewed policy refactor and regression tests.
 
 The remaining release checks are live-browser verification of suspended-session clearing, password-reset submission/delivery to a participant inbox, and a final organized review. Keep all project and corporate records unpublished until the Founder approves release. The test participant account has been reactivated and can be reused for the final browser verification.
-
 
 ## Final security verification addendum (December 31, 2026)
 
@@ -272,12 +265,18 @@ The Founder performed a live suspension while the disposable participant's Incog
 
 The tested participant RLS read and write boundaries, invitation/password setup, sign-in, suspension, reactivation, and live dashboard session kick-out have passed their recorded checks. This does **not** establish full release readiness. Keep the V2 preview on `v2-development`, keep the production branch and production website untouched, retain the $0/month constraint, and keep all project and corporate records unpublished until the Founder explicitly approves release. Do not invite real participants or upload private project materials until the remaining account-flow checks and security decisions above are resolved.
 
-
 ### Participant password-reset completion (December 31, 2026)
 
 The Founder confirmed that the disposable participant account received and completed the password-reset flow using the Personnel Access page. The recovery link opened the password-setting form, the new password was accepted, and the flow rejected reuse of the account's previous password. This completes the participant-inbox delivery and password-update test. The password itself is intentionally not recorded in this runbook. The account's live Auth state was checked after the report; its suspension status and sign-in timestamp are recorded in the verification evidence.
 
-
 ### Participant account deactivation test (December 31, 2026)
 
 The Founder confirmed deactivation of the disposable participant account through the V2 Founder dashboard. A follow-up read-only query of `auth.users` returned no row for `haleylogisticsfounder@gmail.com`, confirming the Auth user was deleted. The Founder administrator account remains present in Auth with its trusted Founder role. This verifies the destructive deactivation path against the disposable account only. Re-invitation of the same email address is the next verification step; do not mark reinvitation as tested until a new invitation is generated and redeemed.
+
+### Participant reinvitation and sign-in completion (December 31, 2026)
+
+After the disposable participant account was deactivated and its Auth row was confirmed absent, the Founder recreated the same email address, `haleylogisticsfounder@gmail.com`, through the V2 invitation flow. A read-only Auth query confirmed that a new account row existed, the email was confirmed, the account was not banned, and a sign-in timestamp was recorded. The Founder then confirmed that sign-in and participant portal access worked successfully.
+
+This completes the same-address reinvitation, account recreation, and participant sign-in test. The recreated account remains a standard participant; it has no Founder administrator role. The Founder account remains separate and intact. Do not record or store participant passwords in this runbook.
+
+The participant account lifecycle checks now include invitation redemption, password setup, sign-in, suspension, reactivation, participant password reset, deactivation, same-email reinvitation, and successful sign-in after recreation. This does not by itself clear the outstanding Supabase advisor findings or migration-provenance issue, and does not authorize publishing project or corporate content. Keep the production branch untouched and all project/corporate records unpublished pending the Founder’s explicit release approval.
