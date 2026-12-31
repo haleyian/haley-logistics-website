@@ -27,7 +27,7 @@ async function load(){
 const {data,error}=await db.from('corporate_documents').select('*').order('sort_order').order('document_id');
 if(error){say('Could not load corporate register: '+error.message,true);return}
 const host=document.getElementById('documents');host.replaceChildren();
-if(!data?.length){host.append(Object.assign(document.createElement('p'),{className:'note',textContent:'No corporate documents are currently registered.'}));return}
+if(!data?.length){host.append(Object.assign(document.createElement('p'),{className:'note',textContent:isAdmin?'No corporate documents are currently registered.':'No corporate documents have been released to participants.'}));return}
 for(const d of data){
 const card=document.createElement('article');card.className='doc-card';
 const head=document.createElement('div');head.className='doc-head';
