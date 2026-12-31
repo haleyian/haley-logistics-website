@@ -11,7 +11,7 @@ The following setup steps have already been completed in the V2 project:
 
 - The dedicated Supabase project is created and connected to the V2 preview.
 - The Founder Auth account exists and has trusted `app_metadata.role = founder_admin`.
-- The project/content migrations 0001–0004 have been applied. Supabase migration history also records private project storage, corporate-document storage, and policy-hardening migrations.
+- The repository contains eight numbered migration files (`0001`–`0008`). The live Supabase migration-history table currently returns six timestamped entries: `private_project_file_storage`, `restrict_internal_rls_event_trigger`, `personnel_access_policy_performance`, `corporate_document_register_and_private_storage`, `restrict_participant_corporate_documents_to_issued`, and `seed_known_project_register_drafts`. The history query did **not** return entries corresponding to repository migrations `0001`–`0004`; their application state must be reconciled before any future migration replay or fresh-environment procedure is treated as authoritative.
 - The `founder-users` Edge Function is deployed.
 - The Founder dashboard has successfully loaded the account list through that function.
 - The private `corporate-documents` bucket and `public.corporate_documents` register have been created. Five initial register rows are seeded; all are unpublished and have no files attached.
@@ -19,7 +19,7 @@ The following setup steps have already been completed in the V2 project:
 - The function's “Verify JWT with legacy secret” setting is OFF. The function performs its own bearer-token validation and Founder-role check.
 - Manual invitation email from the Founder's personal email is the chosen V1 workflow. No SMTP integration is configured.
 
-**Do not rerun migrations 0001–0004 just because this runbook is opened.** They have already been applied. The remaining checks are listed under “Outstanding verification” below.
+**Do not rerun any migration just because this runbook is opened.** The repository migration files and live migration-history records are not currently a one-to-one match. Resolve that discrepancy against the actual schema and original deployment record before attempting a replay, reset, or fresh-environment setup. The remaining application checks are listed under “Outstanding verification” below.
 
 ## Operating and security constraints
 
@@ -30,16 +30,29 @@ The following setup steps have already been completed in the V2 project:
 
 ## Database migration reference
 
-The repository migration files, in order, are. Supabase migration history has been checked for the current project; do not rerun an already-applied migration.
+The V2 repository branch contains these numbered files in `supabase/migrations/`:
 
 1. `0001_personnel_access.sql` — project and section tables, access overrides, helper functions, and RLS policies.
 2. `0002_content_import_and_function_grants.sql` — transactional content-import function and execute grants.
 3. `0003_draft_by_default.sql` — new projects and sections default to Draft.
-4. `0004_safe_content_import_visibility.sql` — new imported sections default to Draft and re-imports preserve existing publication settings.
+4. `0004_safe_content_import_visibility.sql` — imported sections default to Draft and re-imports preserve existing publication settings.
 5. `0005_private_project_file_storage.sql` — private project file bucket and access policies.
 6. `0006_corporate_document_register.sql` — corporate document register, initial five records, private corporate file bucket, and Founder/participant read policies.
+7. `0007_restrict_participant_corporate_documents_to_issued.sql` — restrict participant visibility to records that are both published and Issued.
+8. `0008_seed_known_project_register_drafts.sql` — seed the five known project records as unpublished drafts.
 
-If a future environment must be set up from scratch, apply these four files in numerical order to that environment's dedicated database. Do not apply them to the production database as part of V2 development.
+**Live-history reconciliation required:** the current V2 database query of `supabase_migrations.schema_migrations` returned these six entries:
+
+- `20261222185440` — `private_project_file_storage`
+- `20261222193924` — `restrict_internal_rls_event_trigger`
+- `20261222194107` — `personnel_access_policy_performance`
+- `20261230000616` — `corporate_document_register_and_private_storage`
+- `20261230001319` — `restrict_participant_corporate_documents_to_issued`
+- `20261230002947` — `seed_known_project_register_drafts`
+
+The live history does not show entries for repository files `0001`–`0004`, and the timestamped names for private storage and corporate documents differ from the numbered repository filenames. Do not assume filename equivalence or that the first four migrations were applied through the migration runner. Before a future migration replay, reset, or fresh-environment setup, compare the current schema, policies, functions, and storage configuration with all eight files and identify the exact SQL already applied. Record the reconciliation in this runbook and migration history; do not insert or alter migration-history rows merely to make the lists match.
+
+For any new environment, do not follow a partial “apply first four” instruction. Establish a clean dedicated V2 database, verify the exact migration sequence and dependencies, then apply the complete reconciled migration set in order. Never apply V2 migrations to the production database.
 
 ## Authentication redirect configuration
 
