@@ -22,6 +22,17 @@ const {data:adminData,error:adminError}=await db.rpc('is_founder_admin');
 if(adminError){say('Could not verify account permissions.',true);return}
 const isAdmin=!!adminData;document.getElementById('admin').hidden=!isAdmin;
 db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.replace('personnel-access.html')});
+ const enforceActiveAccount=async()=>{
+   const {data,error}=await db.rpc('is_portal_user_active');
+   if(error||data!==true){
+     document.body.innerHTML='<main style="font:16px sans-serif;padding:3rem;max-width:42rem;margin:auto"><h1>Access unavailable</h1><p>This account is no longer active or its status could not be verified. Please sign in again or contact the Founder.</p></main>';
+     await db.auth.signOut({scope:'local'});
+     location.replace('personnel-access.html');
+   }
+ };
+ await enforceActiveAccount();
+ window.setInterval(enforceActiveAccount,15000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)enforceActiveAccount()});
 const esc=s=>String(s??'');
 async function load(){
 const {data,error}=await db.from('corporate_documents').select('*').order('sort_order').order('document_id');
