@@ -40,6 +40,7 @@ The V2 repository branch contains these numbered files in `supabase/migrations/`
 6. `0006_corporate_document_register.sql` — corporate document register, initial five records, private corporate file bucket, and Founder/participant read policies.
 7. `0007_restrict_participant_corporate_documents_to_issued.sql` — restrict participant visibility to records that are both published and Issued.
 8. `0008_seed_known_project_register_drafts.sql` — seed the five known project records as unpublished drafts.
+9. `0009_require_published_parent_project_for_sections.sql` — require the parent project and the section itself to be published before participant section reads.
 
 **Live-history reconciliation required:** the current V2 database query of `supabase_migrations.schema_migrations` returned these six entries:
 
@@ -56,7 +57,24 @@ The six live history entries align by purpose with the repository's later work a
 
 Do not replay migrations `0001`–`0004` against the live database. Do not insert or alter migration-history rows merely to make the lists match. Before a future migration replay, reset, or fresh-environment setup, compare the current schema and the complete migration set against the original deployment record and resolve the two additional history entries. For a new environment, create a clean dedicated V2 database and prepare a reviewed, ordered baseline that includes the effects of `0001`–`0004` plus the two additional hardening changes; test that baseline separately before applying it. Never apply V2 migrations to the production database.
 
-**Read-only inspection snapshot (December 31, 2026):** five public application tables present; five project records; four project sections; five corporate-document register rows; both storage buckets private; `projects.is_published` and `project_sections.is_published` default to false; no custom triggers on `projects` or `project_sections`. The live corporate-document SELECT policy requires both `is_published` and `status = 'Issued'`. This is a schema/configuration inspection only, not participant-session RLS testing.
+**Read-only inspection snapshot (December 31, 2026):** five public application tables present; five project records; four project sections; five corporate-document register rows; both storage buckets private; `projects.is_published` and `project_sections.is_published` default to false; no custom triggers on `projects` or `project_sections`. The live corporate-document SELECT policy requires both `is_published` and `status = 'Issued'`.
+
+### RLS simulation and remediation (December 31, 2026)
+
+A transaction-scoped RLS simulation using the `authenticated` database role and test JWT claims exposed a policy gap: a participant could directly select a published section belonging to an unpublished project, even though the unpublished project itself was hidden. The dashboard's project list was not sufficient protection because the section table could be queried directly. This was corrected by migration `0009_require_published_parent_project_for_sections`, which adds a parent-project publication check to the participant section SELECT policy. The Founder management policy remains separate and unchanged.
+
+After applying migration `0009`, transaction-scoped simulations returned the expected results:
+- A published project and its published section are visible to a participant with no restrictive override.
+- An unpublished project and its sections are hidden, including a section whose own publication flag is true.
+- An unpublished section is hidden.
+- A project-level `can_view = false` override hides the project and its sections.
+- A section-level `can_view = false` override hides that section.
+- A published Issued corporate document and its private file are visible; a published Under Review record and its private file are hidden.
+- Founder claims retain access to unpublished projects, sections, and Under Review corporate records.
+
+All fixtures were inserted inside transactions and rolled back; no test content was retained. These were database RLS simulations using JWT claim settings, **not** end-to-end browser sessions or a newly created disposable Auth account. Invitation redemption, password setup/reset, account suspension/reactivation/deactivation, and participant-side UI behavior remain unverified. Do not treat these simulations as a replacement for the outstanding real Auth-flow test.
+
+The current Supabase security lint still reports the leaked-password protection setting as disabled and flags three authenticated-callable `SECURITY DEFINER` helper functions. The three helpers are currently used by RLS policies and the Founder UI; do not revoke their execute grants without redesigning and retesting those dependencies. Leaked-password protection remains a dashboard Auth setting to address separately.
 
 ## Authentication redirect configuration
 
