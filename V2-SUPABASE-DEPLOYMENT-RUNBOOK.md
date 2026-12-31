@@ -202,3 +202,33 @@ FareHarbor booking #355920137 is for two black bear hunters on May 20, 2027. The
 ### Founder confirmation — Ninilchik Charters balance (December 30, 2026)
 
 The Founder confirmed the remaining $2,227.00 on Ninilchik Charters FareHarbor booking #355920137 is still outstanding. Record this as a confirmed unpaid balance, not merely a historic amount awaiting verification. The receipt's stated deadline is January 1, 2027. Do not initiate payment or contact the charter on the Founder's behalf without explicit instruction. Project 005 remains unpublished.
+
+
+## Participant suspension enforcement and browser-session handling (December 31, 2026)
+
+The disposable participant account `haleylogisticsfounder@gmail.com` completed invitation redemption, password setup, sign-in, suspension, blocked sign-in while suspended, and reactivation. The Auth account is currently active (`banned_until IS NULL`), email-confirmed, and has a recorded sign-in. The test account is a standard participant, not a Founder administrator.
+
+The first suspension test showed that a page with an already-issued access token could remain rendered after the Auth user was banned. New sign-in was correctly rejected. Migration `0010_enforce_active_participant_sessions.sql` was then applied to the live V2 database and committed to this branch. It adds `public.is_portal_user_active()` and applies it to participant read policies for projects, sections, access-override self-reads, corporate documents, and both private storage buckets. Founder access remains on its separate Founder policy path.
+
+A transaction-scoped authenticated-role simulation after migration `0010` confirmed:
+- A simulated suspended participant receives `is_portal_user_active() = false`.
+- The same suspended participant receives zero corporate-document rows.
+- A simulated active participant receives `is_portal_user_active() = true`.
+- All simulated account-ban changes and fixtures were rolled back; the real disposable account remains active.
+
+The portal dashboard and Corporate Documents page now call the active-account check on page load, every 15 seconds, and when the browser tab becomes visible. If the check returns false or cannot be completed, the page clears its rendered content, signs out the local session, and redirects to Personnel Access. The Founder dashboard's suspension confirmation text has been updated to describe the new behavior. Commits:
+- `24ad392` — migration `0010_enforce_active_participant_sessions.sql`
+- `d308e34` — dashboard and Corporate Documents active-session checks
+- `f00c61c` — Corporate Documents active-session check
+- `831fd21` — updated suspension confirmation text
+
+These checks materially improve revocation, but a live browser test of the 15-second/visibility behavior after a real suspension has not yet been completed. Database RLS remains the enforcement boundary for new protected data requests. Previously downloaded files or signed URLs already issued before suspension cannot be recalled; signed URLs remain usable until their expiry. Do not describe the system as instant revocation of already-downloaded material.
+
+### Current Supabase advisor findings
+
+A post-migration advisor run completed security, performance, and health checks. It reports:
+- Leaked-password protection is disabled. This is an Auth dashboard setting and has not been enabled; do not change paid settings without explicit authorization.
+- Four authenticated-callable `SECURITY DEFINER` helpers: `can_view_project`, `can_view_project_section`, `is_founder_admin`, and `is_portal_user_active`. These are dependencies of current RLS policies and the Founder/portal UI. Do not revoke execute privileges without moving/refactoring the policy helpers and retesting all paths.
+- Existing performance warnings for repeated auth calls in the two override SELECT policies and multiple permissive policies on tables where Founder management policies coexist with participant read policies. These are not evidence of an access leak; address only with a reviewed policy refactor and regression tests.
+
+The remaining release checks are live-browser verification of suspended-session clearing, password-reset submission/delivery to a participant inbox, and a final organized review. Keep all project and corporate records unpublished until the Founder approves release. The test participant account has been reactivated and can be reused for the final browser verification.
