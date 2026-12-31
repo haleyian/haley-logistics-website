@@ -280,3 +280,39 @@ After the disposable participant account was deactivated and its Auth row was co
 This completes the same-address reinvitation, account recreation, and participant sign-in test. The recreated account remains a standard participant; it has no Founder administrator role. The Founder account remains separate and intact. Do not record or store participant passwords in this runbook.
 
 The participant account lifecycle checks now include invitation redemption, password setup, sign-in, suspension, reactivation, participant password reset, deactivation, same-email reinvitation, and successful sign-in after recreation. This does not by itself clear the outstanding Supabase advisor findings or migration-provenance issue, and does not authorize publishing project or corporate content. Keep the production branch untouched and all project/corporate records unpublished pending the Founder’s explicit release approval.
+
+
+## Final security and release-readiness review (December 31, 2026)
+
+This review supersedes earlier outstanding-verification wording where the same checks have since been completed. It is based on a fresh Supabase project-health read, security/performance/health advisor run, migration-history listing, live function metadata and definitions, and live RLS policy inspection.
+
+### Environment and migration state
+
+- Supabase project `Haley Logistics V2` is `ACTIVE_HEALTHY` on database engine 17.
+- The live migration history now contains nine entries: the six previously recorded entries, `require_published_parent_project_for_sections`, `enforce_active_participant_sessions`, and `optimize_override_policy_auth_initplans`.
+- Repository migration `0011_optimize_override_policy_auth_initplans.sql` was applied to the live V2 database and committed to `v2-development` (commit `26cca02`).
+- The historical provenance mismatch remains: repository migrations `0001`–`0004` do not appear in the live migration-history listing, while `restrict_internal_rls_event_trigger` and `personnel_access_policy_performance` have no matching numbered migration file in the current repository. The live schema has the expected effects of the first migrations, but that does not establish their exact application history. Do not replay `0001`–`0004`, edit migration-history rows to force a match, or attempt a reset. A separately reviewed baseline and provenance reconciliation are required before any fresh-environment rebuild.
+
+### Advisor results after migration 0011
+
+The Supabase security, performance, and health checks all completed. The two `auth_rls_initplan` warnings previously reported for the project- and section-override participant SELECT policies are no longer present after migration `0011`. The policy definitions now use `(select auth.uid())`, preserving the same own-row check while allowing the planner to evaluate the auth call as an initPlan.
+
+Remaining findings:
+
+1. **Leaked-password protection disabled (security warning).** Supabase Auth's HaveIBeenPwned password screening is still disabled. This is an Auth configuration setting, not a code or migration defect. It has not been enabled in this review. Enabling it is recommended security hardening, but must be done only after the Founder explicitly authorizes the setting change. Confirm whether the feature is available on the current plan and whether it changes cost before enabling; preserve the $0/month constraint.
+2. **Four authenticated-callable SECURITY DEFINER functions (security warnings).** The live definitions of `can_view_project`, `can_view_project_section`, `is_founder_admin`, and `is_portal_user_active` all use `SET search_path = ''`; their object references are schema-qualified. The live privilege inspection confirmed that `anon` cannot execute them and `authenticated` can. Authenticated execution is currently required by RLS policies, and the helper functions provide caller-specific access decisions. Revoking execute or changing them to SECURITY INVOKER without redesigning the policy dependency would break or weaken the portal's access model. The warnings are retained as known, reviewed findings, not silently suppressed. A future hardening refactor must move policy helpers out of the exposed API surface where appropriate, preserve required RLS execution, and repeat all participant/Founder regression tests.
+3. **Five multiple-permissive-policy warnings (performance).** These occur where a Founder `FOR ALL` management policy coexists with a participant SELECT policy on projects, sections, corporate documents, and access-override tables. This separation is intentional: the Founder must manage drafts and records while participants are restricted to published/issued content. Do not merge or remove policies just to silence the linter. Any optimization must preserve Founder draft access and participant restrictions, and pass the full RLS regression suite.
+
+No critical findings were returned in the reviewed advisor result. This is not equivalent to a zero-warning security posture.
+
+### Release decision and remaining work
+
+The participant lifecycle checks are now recorded as completed: invitation redemption, first password setup, participant sign-in, participant password reset and rejection of password reuse, suspension, reactivation, live browser kick-out after suspension, deactivation, same-email reinvitation, and successful sign-in after recreation. RLS read restrictions, unpublished-parent safeguards, access overrides, and participant write denial have also passed the recorded database simulations. The active project status and advisor checks were freshly re-read during this review.
+
+The V2 portal is **not yet declared ready for real participant release**. The remaining work is:
+- Decide whether to authorize enabling leaked-password protection after checking plan/cost implications.
+- Decide whether to commission a careful SECURITY DEFINER helper refactor; do not make a quick grant change.
+- Resolve migration provenance before treating the repository as a reproducible clean-install baseline.
+- Complete the final Founder-led content and interface review before publishing anything.
+
+All project and corporate records remain unpublished and corporate document file paths remain empty unless separately updated by an approved upload. No private project material is authorized for participant release by this review. The V2 preview remains on `v2-development`; production branch and production website remain untouched; no paid service or subscription was added.
