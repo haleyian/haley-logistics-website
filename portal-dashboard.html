@@ -335,9 +335,8 @@
      const number=el('input',{class:'portal-input',type:'number',min:'1',step:'1',value:p.project_number??''});
      const order=el('input',{class:'portal-input',type:'number',min:'0',step:'1',value:p.sort_order??0});
      const summary=el('textarea',{class:'portal-textarea'});summary.value=p.summary||'';
-     const published=el('select',{class:'portal-select'});[['true','Published'],['false','Draft']].forEach(([v,t])=>published.append(el('option',{value:v},t)));published.value=String(p.is_published);
      function field(label,node,wide=false){const box=el('div',wide?{class:'wide'}:{});const id='project-'+label.toLowerCase().replace(/[^a-z0-9]+/g,'-');node.id=id;box.append(el('label',{class:'portal-label',for:id},label),node);form.append(box)}
-     field('Project name',name);field('Project number',number);field('Display order',order);field('Summary',summary,true);field('Visibility',published);
+     field('Project name',name);field('Project number',number);field('Display order',order);field('Summary',summary,true);
      const save=el('button',{type:'button',class:'portal-button'},'Save Project');
      save.onclick=async()=>{
        const projectName=name.value.trim(), projectNumber=number.value;
@@ -346,16 +345,33 @@
        if(!Number.isInteger(Number(order.value))||Number(order.value)<0){say('Display order must be a non-negative whole number.',true);order.focus();return}
        save.disabled=true;
        try{
-         const changes={name:projectName,project_number:projectNumber?Number(projectNumber):null,sort_order:Number(order.value),summary:summary.value,is_published:published.value==='true',updated_at:new Date().toISOString()};
+         const changes={name:projectName,project_number:projectNumber?Number(projectNumber):null,sort_order:Number(order.value),summary:summary.value,updated_at:new Date().toISOString()};
          const {data:saved,error}=await db.from('projects').update(changes).eq('id',p.id).select('id,name,summary,is_published,updated_at').single();
          if(error)throw error;
-         if(saved.name!==projectName||saved.summary!==summary.value||saved.is_published!==(published.value==='true'))throw new Error('The database did not confirm the exact project changes you submitted.');
+         if(saved.name!==projectName||saved.summary!==summary.value)throw new Error('The database did not confirm the exact project changes you submitted.');
          p.name=saved.name;p.summary=saved.summary;p.is_published=saved.is_published;
          say('Project saved and verified.');await loadProjects();
        }catch(error){say('Project save failed: '+(error.message||'database error'),true)}
        finally{save.disabled=false}
      };
-     detail.append(form,save);
+     const projectPublication=el('div',{style:'display:flex;gap:10px;flex-wrap:wrap;margin-top:12px'});
+     const publishProject=el('button',{type:'button',class:'portal-button'},'Publish Project');
+     const unpublishProject=el('button',{type:'button',class:'portal-button secondary'},'Unpublish Project');
+     publishProject.disabled=!!p.is_published;unpublishProject.disabled=!p.is_published;
+     const setProjectPublished=async publishedState=>{
+       if(!confirm((publishedState?'Publish':'Unpublish')+' this project?'))return;
+       publishProject.disabled=true;unpublishProject.disabled=true;
+       try{
+         const {data:updated,error}=await db.from('projects').update({is_published:publishedState,updated_at:new Date().toISOString()}).eq('id',p.id).select('id,is_published').single();
+         if(error)throw error;
+         if(updated.is_published!==publishedState)throw new Error('The database did not confirm the publication change.');
+         p.is_published=publishedState;say('Project '+(publishedState?'published':'unpublished')+' and verified.');await loadProjects();
+         publishProject.disabled=publishedState;unpublishProject.disabled=!publishedState;
+       }catch(error){say('Project publication change failed: '+(error.message||'database error'),true);publishProject.disabled=!!p.is_published;unpublishProject.disabled=!p.is_published}
+     };
+     publishProject.onclick=()=>setProjectPublished(true);unpublishProject.onclick=()=>setProjectPublished(false);
+     projectPublication.append(publishProject,unpublishProject);
+     detail.append(form,save,projectPublication);
    }
    for(const [key,label] of sectionDefs){
      let galleryBodyInput=null;
@@ -462,17 +478,16 @@
        body.addEventListener('input',updatePreview);
        updatePreview();
      }
-     const vis=el('select',{class:'portal-select'});[['true','Published'],['false','Draft']].forEach(([v,t])=>vis.append(el('option',{value:v},t)));vis.value=String(sec?.is_published??false);
-     const bodyId='section-'+key+'-body', visibilityId='section-'+key+'-visibility';
-     body.id=bodyId;vis.id=visibilityId;
+     const bodyId='section-'+key+'-body';
+     body.id=bodyId;
      const saveSec=el('button',{type:'button',class:'portal-button'},'Save '+label);
      saveSec.onclick=async()=>{
-       const payload={project_id:p.id,section_key:key,title:label,body:body.value,is_published:vis.value==='true',sort_order:sectionDefs.findIndex(x=>x[0]===key),updated_at:new Date().toISOString()};
+       const payload={project_id:p.id,section_key:key,title:label,body:body.value,is_published:!!sec?.is_published,sort_order:sectionDefs.findIndex(x=>x[0]===key),updated_at:new Date().toISOString()};
        saveSec.disabled=true;
        try{
          const {data:saved,error}=await db.from('project_sections').upsert(payload,{onConflict:'project_id,section_key'}).select('id,body,is_published,updated_at').single();
          if(error)throw error;
-         if(saved.body!==body.value||saved.is_published!==(vis.value==='true'))throw new Error('The database did not confirm the exact content and visibility you submitted.');
+         if(saved.body!==body.value||saved.is_published!==!!sec?.is_published)throw new Error('The database did not confirm the exact content and existing publication state.');
          const refreshed=await db.from('project_sections').select('*').eq('project_id',p.id).order('sort_order');
          if(refreshed.error)throw refreshed.error;
          p.sections=refreshed.data||[];
@@ -492,7 +507,7 @@
        }catch(error){say('Could not unpublish '+label+': '+(error.message||'database error'),true);unpublish.disabled=false}
      };
      const actions=el('div',{style:'display:flex;gap:10px;flex-wrap:wrap;margin-top:12px'});actions.append(saveSec,unpublish);
-     wrap.append(el('label',{class:'portal-label',for:bodyId},'Content'),body,el('label',{class:'portal-label',for:visibilityId},'Visibility'),vis,actions);detail.append(wrap);
+     wrap.append(el('label',{class:'portal-label',for:bodyId},'Content'),body,actions);detail.append(wrap);
    }
  }
  document.getElementById('create-project').onclick=async()=>{
