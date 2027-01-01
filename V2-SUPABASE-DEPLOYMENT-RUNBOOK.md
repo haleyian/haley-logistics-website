@@ -363,3 +363,8 @@ A fresh read-only query confirmed:
 The latest advisor run completed all security, performance, and health checks. Remaining findings are one authenticated-callable SECURITY DEFINER function (`is_portal_user_active()`), the accepted leaked-password-protection warning, and five multiple-permissive-policy performance warnings. The two override auth initPlan warnings and the three SECURITY DEFINER warnings addressed by migration 0012 are no longer reported.
 
 A GitHub comparison of `v2-development` against `public-homepage-direction` shows the branches are divergent (V2 is 121 commits ahead and 11 behind at the time of inspection). No merge, rebase, or write was made to `public-homepage-direction`. Do not merge V2 into production as part of this work; any future production integration requires a separately reviewed change set and explicit Founder approval.
+
+
+### Founder acceptance review checklist
+
+The separate `V2-FOUNDER-ACCEPTANCE-REVIEW.md` document now provides the structured manual review for Personnel Access, participant and Founder dashboard experiences, Corporate Documents, mobile responsiveness, content accuracy, and release gates. It is a review aid only: completing it does not publish content, invite participants, or authorize production integration. Keep all records unpublished until the Founder separately approves the exact release scope.
