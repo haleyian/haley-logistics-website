@@ -345,3 +345,21 @@ Regression checks used transaction-scoped JWT simulations and rolled back all fi
 A fresh Supabase advisor run after migration `0012` reports only **one** authenticated-callable SECURITY DEFINER function: `is_portal_user_active()`. The three other SECURITY DEFINER findings have cleared. The two override-policy auth initPlan warnings remain cleared after migration `0011`. Five multiple-permissive-policy performance warnings remain because Founder management policies coexist with participant SELECT policies; this is intentional separation of duties and must not be removed merely to silence the linter. The leaked-password-protection warning remains by the Founder's documented decision.
 
 This reduces the exposed elevated-function surface without changing participant/Founder visibility behavior in the regression tests. Do not revoke execute from `is_portal_user_active()` or remove the active-account checks without a replacement design and full regression testing.
+
+
+### Migration 0012 application-history note
+
+During the migration rollout, the same idempotent `reduce_security_definer_policy_helpers` SQL was submitted twice through the migration-application interface. The live migration history therefore contains two entries with that name (versions `20270101001739` and `20270101001808`). Both executions use `CREATE OR REPLACE FUNCTION` and leave the same final function definitions; the post-application privilege and RLS regression checks passed. No data rows were changed by this migration. Do not delete or rewrite either history row to make the history appear cleaner. Preserve this note for future migration reconciliation and ensure future migrations are applied only once.
+
+### Final live-state snapshot after migration 0012
+
+A fresh read-only query confirmed:
+- Published projects: 0.
+- Published project sections: 0.
+- Published corporate-document records: 0.
+- Corporate document file paths attached: 0.
+- Private storage buckets among `project-files` and `corporate-documents`: 2.
+
+The latest advisor run completed all security, performance, and health checks. Remaining findings are one authenticated-callable SECURITY DEFINER function (`is_portal_user_active()`), the accepted leaked-password-protection warning, and five multiple-permissive-policy performance warnings. The two override auth initPlan warnings and the three SECURITY DEFINER warnings addressed by migration 0012 are no longer reported.
+
+A GitHub comparison of `v2-development` against `public-homepage-direction` shows the branches are divergent (V2 is 121 commits ahead and 11 behind at the time of inspection). No merge, rebase, or write was made to `public-homepage-direction`. Do not merge V2 into production as part of this work; any future production integration requires a separately reviewed change set and explicit Founder approval.
