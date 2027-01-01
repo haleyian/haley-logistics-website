@@ -188,7 +188,7 @@
    await loadUsers();
  }
  const list=document.getElementById('project-list'), detail=document.getElementById('project-detail');
- const sectionDefs=[['overview','Project Information'],['itinerary','Itinerary'],['documents','Documents'],['gallery','Gallery']];
+ const sectionDefs=[['overview','Project Overview'],['itinerary','Itinerary'],['documents','Supporting Documents'],['gallery','Gallery']];
  let selected=null, projects=[];
  const el=(tag,attrs={},txt)=>{const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(txt!==undefined)n.textContent=txt;return n};
  // Initialize the shared element factory before starting the asynchronous admin loader.
@@ -208,6 +208,12 @@
    detail.replaceChildren();
    const title=el('h2',{},admin?'Project Settings':(p.project_number?'Project '+String(p.project_number).padStart(3,'0')+' — ':'')+p.name);
    detail.append(title);
+   if(admin){
+     const editorLink=el('a',{href:'project-editor.html?id='+encodeURIComponent(p.id)},'Open Full Project Editor');
+     editorLink.className='portal-button';
+     editorLink.style.cssText='display:inline-block;margin-top:12px;text-decoration:none';
+     detail.append(editorLink);
+   }
    const sectionNav=el('nav',{'aria-label':'Project sections'});
    sectionNav.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px';
    const availableSections=sectionDefs.filter(([key])=>admin||(p.sections||[]).some(s=>s.section_key===key));
@@ -265,6 +271,29 @@
        container.append(list);
        if(invalidLines.length)container.append(el('p',{class:'portal-resource-help'},'Not displayed — use an HTTPS document URL: '+invalidLines.join(' · ')));
        return;
+     }
+     if(key==='overview'||key==='itinerary'){
+       let structured=null;
+       try{structured=JSON.parse(body||'')}catch(_){}
+       if(key==='overview'&&structured&&structured.version===1){
+         const add=(tag,value,cls)=>{if(!value)return;const node=el(tag,{},value);if(cls)node.className=cls;node.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7';container.append(node)};
+         add('p',structured.legacyOverview,'project-legacy-copy');
+         const exp=structured.expedition||{};
+         const facts=[['Destination',exp.destination],['Departure point',exp.departurePoint],['Dates',[exp.startDate,exp.endDate].filter(Boolean).join(' – ')]].filter(x=>x[1]);
+         if(facts.length){const factsWrap=el('div',{style:'display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:16px;margin:18px 0'});facts.forEach(([label,value])=>{const item=el('div');item.append(el('small',{style:'display:block;color:var(--muted);font:700 10px var(--sans);letter-spacing:.12em;text-transform:uppercase'},label),el('div',{style:'font:18px/1.4 var(--serif);margin-top:5px'},value));factsWrap.append(item)});container.append(factsWrap)}
+         if(exp.species?.length){add('h3','Target Species');add('p',exp.species.join(' · '))}
+         if(structured.basics?.some(x=>x.title||x.description)){add('h3','The Basics');structured.basics.filter(x=>x.title||x.description).forEach(x=>{add('h4',x.title);add('p',x.description)})}
+         for(const [keyName,label] of [['main','Main Links'],['resources','Resources'],['inspiration','Inspiration']]){
+           const items=structured.links?.[keyName]||[];
+           if(items.length){add('h3',label);const list=el('div',{class:'portal-resource-list'});items.forEach(item=>{let url;try{url=new URL(item.url)}catch(_){return}if(url.protocol!=='https:')return;const link=el('a',{class:'portal-resource-link',href:url.href,target:'_blank',rel:'noopener noreferrer'},item.title||url.hostname);list.append(link);if(item.description)list.append(el('p',{class:'portal-resource-help'},item.description))});if(list.childNodes.length)container.append(list)}
+         }
+         if(structured.issueDescription){add('h3','Project Issue');add('p',structured.issueDescription)}
+         return;
+       }
+       if(key==='itinerary'&&Array.isArray(structured)){
+         const timeline=el('div',{style:'display:grid;gap:0;margin-top:8px'});
+         structured.filter(x=>x.date||x.description).forEach((item,index)=>{const row=el('div',{style:'display:grid;grid-template-columns:minmax(90px,.35fr) minmax(0,1fr);gap:18px;padding:15px 0;border-bottom:1px solid var(--line)'});row.append(el('strong',{style:'font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--orange)'},item.date||''),el('p',{style:'margin:0;white-space:pre-wrap;line-height:1.7'},item.description||''));timeline.append(row)});container.append(timeline);return;
+       }
      }
      const textView=el('div',{},body||'No information has been added to this section yet.');
      textView.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;color:var(--ink);font-size:15px';
