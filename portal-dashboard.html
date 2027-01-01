@@ -18,12 +18,20 @@
 .portal-resource-help{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0 12px}
 @media(max-width:720px){.portal-grid{grid-template-columns:1fr}.portal-form-grid{grid-template-columns:1fr}.portal-form-grid .wide{grid-column:auto}.portal-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.portal-gallery img{height:145px}}
 @media(max-width:420px){.portal-gallery{grid-template-columns:1fr}.portal-gallery img{height:200px}}
+
+/* Consistent portal navigation and always-visible sign-out control */
+.portal-nav-row{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.portal-nav-row .mobile-menu{display:block!important;padding-block:12px}
+.portal-nav-row .mobile-menu summary{display:inline-flex;align-items:center;gap:12px;min-height:42px;padding:7px 13px;border:1px solid var(--line);color:var(--ink);font:700 13px/1.4 var(--sans);letter-spacing:.13em;text-transform:uppercase}
+.portal-nav-row .mobile-menu-panel{top:calc(100% + 1px);left:0;width:360px;max-width:min(90vw,430px)}
+.portal-sign-out{flex:0 0 auto}
+@media(max-width:560px){.portal-nav-row .mobile-menu-panel{width:min(360px,calc(100vw - 36px))}}
 </style>
 </head>
 <body>
-<header class="site-header"><div class="shell header-main"><a class="brand" href="index.html"><span class="monogram">HL</span><span class="brand-divider"></span><span class="brand-name">HALEY LOGISTICS CO.<small>PRIVATE OPERATIONS</small></span></a><div class="header-tagline"><span class="tagline-mark">∕∕</span><span>Planning What the Founder Wants Since 2021.</span></div></div><div class="nav-rule"><div class="shell nav-container"><a class="personnel-link active" href="personnel-access.html">Personnel Access</a></div></div></header>
+<header class="site-header"><div class="shell header-main"><a class="brand" href="index.html"><span class="monogram">HL</span><span class="brand-divider"></span><span class="brand-name">HALEY LOGISTICS CO.<small>PRIVATE OPERATIONS</small></span></a><div class="header-tagline"><span class="tagline-mark">∕∕</span><span>Planning What the Founder Wants Since 2021.</span></div></div><div class="nav-rule"><div class="shell nav-container portal-nav-row"><details class="mobile-menu"><summary aria-label="Open portal navigation menu"><span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></summary><div class="mobile-menu-panel"><h2>Portal Navigation</h2><nav aria-label="Portal navigation"><a href="portal-dashboard.html" class="active">Project Dashboard</a><a href="corporate-documents.html">Corporate Documents</a></nav></div></details><button id="sign-out" class="portal-button secondary portal-sign-out" type="button">Sign Out</button></div></div></header>
 <main class="shell portal-wrap">
-<div class="portal-top"><div><p class="small-label">RESTRICTED AREA / AUTHORIZED PERSONNEL</p><h1>Project Dashboard</h1><p id="identity">Checking access…</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="portal-button secondary" href="corporate-documents.html">Corporate Documents</a><button id="sign-out" class="portal-button secondary" type="button">Sign Out</button></div></div>
+<div class="portal-top"><div><p class="small-label">RESTRICTED AREA / AUTHORIZED PERSONNEL</p><h1>Project Dashboard</h1><p id="identity">Checking access…</p></div></div>
 <div id="portal-content" hidden>
 <section id="participant-home" class="portal-card" style="margin-top:22px;margin-bottom:22px">
  <p class="small-label">PERSONNEL BRIEFING</p>
