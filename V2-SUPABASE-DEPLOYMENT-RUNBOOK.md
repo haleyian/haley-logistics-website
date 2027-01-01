@@ -321,3 +321,27 @@ All project and corporate records remain unpublished and corporate document file
 ### Founder decision — leaked-password protection (December 31, 2026)
 
 The Founder reviewed the outstanding leaked-password-protection warning and decided that enabling Supabase's HaveIBeenPwned password screening is not necessary for this humorous, invitation-only portal at this time. The setting remains disabled by deliberate choice. No configuration change was made, no paid service was enabled, and the $0/month operating-cost constraint remains in force. Retain the warning as an acknowledged security trade-off; revisit only if the portal's use, sensitivity, or risk profile materially changes.
+
+
+### SECURITY DEFINER reduction and RLS regression (December 31, 2026)
+
+The Founder approved proceeding with safe code-level hardening while retaining the accepted leaked-password-protection trade-off. Migration `0012_reduce_security_definer_policy_helpers.sql` was applied to the live V2 database and committed to `v2-development` (commit `8bf291a`).
+
+The following helpers were changed from `SECURITY DEFINER` to `SECURITY INVOKER`:
+- `public.is_founder_admin()` — reads the caller's JWT app metadata only.
+- `public.can_view_project(uuid)` — reads the caller's own project override through its own-row RLS policy.
+- `public.can_view_project_section(uuid,text)` — reads the caller's own section override through its own-row RLS policy and calls the project helper.
+
+All three retain `SET search_path = ''`. The remaining `public.is_portal_user_active()` helper intentionally remains `SECURITY DEFINER`: it must inspect `auth.users.banned_until`, which ordinary authenticated participants cannot query. It also retains the empty search path and schema-qualified references. Its execute grant remains necessary for the participant RLS checks and the page-side session check.
+
+Regression checks used transaction-scoped JWT simulations and rolled back all fixtures:
+- A participant was identified as non-Founder and active; the participant saw zero draft projects and zero draft sections.
+- The Founder was identified as Founder and active; the Founder retained visibility of all five project drafts and all four section drafts.
+- A project-level deny override caused the helper to return false and hid the published test project and section.
+- With project access allowed but a section-level deny override, the participant could see the published test project but not the denied section.
+- Function privilege inspection confirmed `anon` cannot execute any of the four helpers, while `authenticated` retains execute access required by the policies and UI.
+- All test fixtures were rolled back.
+
+A fresh Supabase advisor run after migration `0012` reports only **one** authenticated-callable SECURITY DEFINER function: `is_portal_user_active()`. The three other SECURITY DEFINER findings have cleared. The two override-policy auth initPlan warnings remain cleared after migration `0011`. Five multiple-permissive-policy performance warnings remain because Founder management policies coexist with participant SELECT policies; this is intentional separation of duties and must not be removed merely to silence the linter. The leaked-password-protection warning remains by the Founder's documented decision.
+
+This reduces the exposed elevated-function surface without changing participant/Founder visibility behavior in the regression tests. Do not revoke execute from `is_portal_user_active()` or remove the active-account checks without a replacement design and full regression testing.
