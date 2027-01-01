@@ -224,12 +224,13 @@
    if(availableSections.length)detail.append(sectionNav);
    if(!admin&&p.summary){const summaryView=el('p',{},p.summary);summaryView.style.cssText='white-space:pre-wrap;line-height:1.7;color:var(--muted)';detail.append(summaryView)}
    if(!admin&&p.sections.length===0){detail.append(el('p',{class:'empty-note'},'Project information is being prepared. Please check back later.'))}
-   function renderResources(container,key,body){
+   async function renderResources(container,key,body){
      const lines=String(body||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
      const resources=lines.map(line=>{
        const split=line.indexOf(' | ');
        const label=split>=0?line.slice(0,split).trim():'';
        const rawUrl=split>=0?line.slice(split+3).trim():line;
+       if(key==='gallery'&&rawUrl.startsWith('storage://'))return {label,storagePath:rawUrl.slice('storage://'.length)};
        let url;
        try{url=new URL(rawUrl)}catch(_){return null}
        if(url.protocol!=='https:'||!url.hostname)return null;
@@ -240,13 +241,15 @@
        const valid=resources.filter(Boolean);
        if(!valid.length){const fallback=el('div',{},body||'No gallery items have been added yet.');fallback.style.whiteSpace='pre-wrap';container.append(fallback);return}
        const gallery=el('div',{class:'portal-gallery'});
-       valid.forEach((item,index)=>{
-         const figure=el('figure'),img=el('img',{src:item.url,alt:item.label||'Project gallery image '+(index+1),loading:'lazy',decoding:'async',referrerpolicy:'no-referrer'});
+       for(const [index,item] of valid.entries()){
+         let imageUrl=item.url;
+         if(item.storagePath){const {data,error}=await db.storage.from('project-files').createSignedUrl(item.storagePath,3600);if(error){const failed=el('figure');failed.append(el('figcaption',{},(item.label?item.label+' — ':'')+'Private image unavailable.'));gallery.append(failed);continue}imageUrl=data.signedUrl}
+         const figure=el('figure'),img=el('img',{src:imageUrl,alt:item.label||'Project gallery image '+(index+1),loading:'lazy',decoding:'async',referrerpolicy:'no-referrer'});
          img.addEventListener('error',()=>{figure.replaceChildren(el('figcaption',{},(item.label?item.label+' — ':'')+'Image could not be loaded.'))},{once:true});
          figure.append(img);
          if(item.label)figure.append(el('figcaption',{},item.label));
          gallery.append(figure);
-       });
+       }
        container.append(gallery);
        if(invalidLines.length)container.append(el('p',{class:'portal-resource-help'},'Not displayed — use an HTTPS image URL: '+invalidLines.join(' · ')));
        return;
@@ -356,6 +359,7 @@
      if(!admin&&!sec)continue;
      const wrap=el('div',{class:'section-editor',id:'project-section-'+key});wrap.style.scrollMarginTop='24px';wrap.append(el('h2',{},label));
      if(key==='documents'||key==='gallery'){
+       let galleryBodyInput=null;
        const fileArea=el('div',{class:'portal-resource-list'});
        const refreshFiles=async()=>{
          fileArea.replaceChildren(el('p',{class:'portal-resource-help'},'Loading private files…'));
@@ -380,6 +384,20 @@
              link.style.cssText='overflow-wrap:anywhere;flex:1';
              row.append(link);
              if(admin){
+               if(key==='gallery'&&/^image\//i.test(file.metadata?.mimetype||'')){
+                 const add=el('button',{type:'button',class:'portal-button secondary'},'Add to Gallery');
+                 add.onclick=()=>{
+                   if(!galleryBodyInput){say('Gallery editor is not ready. Refresh the project and try again.',true);return}
+                   const caption=file.name.replace(/^[0-9a-f-]{36}-/i,'').replace(/\.[^.]+$/,'').replace(/[|\r\n]/g,' ').trim();
+                   const line=(caption?caption+' | ':'')+'storage://'+path;
+                   const existing=galleryBodyInput.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+                   if(existing.includes(line)){say('This image is already in the gallery content.');return}
+                   galleryBodyInput.value+=(galleryBodyInput.value.trim()?'\n':'')+line;
+                   galleryBodyInput.dispatchEvent(new Event('input',{bubbles:true}));
+                   say('Image added to the Gallery draft. Select Save Gallery to save it.');
+                 };
+                 row.append(add);
+               }
                const remove=el('button',{type:'button',class:'portal-button secondary'},'Remove');
                remove.onclick=async()=>{
                  if(!confirm('Permanently remove '+file.name+'?'))return;
@@ -425,10 +443,11 @@
      }
      if(!admin){
        const bodyView=el('div',{class:'project-section-content'});
-       renderResources(bodyView,key,sec.body||'');
+       await renderResources(bodyView,key,sec.body||'');
        wrap.append(bodyView);detail.append(wrap);continue;
      }
      const body=el('textarea',{class:'portal-textarea','aria-label':label+' content'});body.value=sec?.body||'';
+     if(key==='gallery')galleryBodyInput=body;
      if(key==='documents'||key==='gallery'){
        const help=el('p',{class:'portal-resource-help'},key==='documents'
          ?'Add one item per line: Document title | https://... Use a link that your intended participants are authorized to open.'
@@ -436,7 +455,7 @@
        const resourcePreview=el('div',{});
        resourcePreview.append(el('p',{class:'portal-label'},'Participant preview'));
        wrap.append(help,resourcePreview);
-       const updatePreview=()=>{resourcePreview.replaceChildren();renderResources(resourcePreview,key,body.value)};
+       const updatePreview=async()=>{resourcePreview.replaceChildren();await renderResources(resourcePreview,key,body.value)};
        body.addEventListener('input',updatePreview);
        updatePreview();
      }
