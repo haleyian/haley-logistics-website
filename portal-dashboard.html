@@ -346,20 +346,23 @@
        if(!Number.isInteger(Number(order.value))||Number(order.value)<0){say('Display order must be a non-negative whole number.',true);order.focus();return}
        save.disabled=true;
        try{
-         const {error}=await db.from('projects').update({name:projectName,project_number:projectNumber?Number(projectNumber):null,sort_order:Number(order.value),summary:summary.value,is_published:published.value==='true',updated_at:new Date().toISOString()}).eq('id',p.id);
+         const changes={name:projectName,project_number:projectNumber?Number(projectNumber):null,sort_order:Number(order.value),summary:summary.value,is_published:published.value==='true',updated_at:new Date().toISOString()};
+         const {data:saved,error}=await db.from('projects').update(changes).eq('id',p.id).select('id,name,summary,is_published,updated_at').single();
          if(error)throw error;
-         say('Project saved.');await loadProjects();
+         if(saved.name!==projectName||saved.summary!==summary.value||saved.is_published!==(published.value==='true'))throw new Error('The database did not confirm the exact project changes you submitted.');
+         p.name=saved.name;p.summary=saved.summary;p.is_published=saved.is_published;
+         say('Project saved and verified.');await loadProjects();
        }catch(error){say('Project save failed: '+(error.message||'database error'),true)}
        finally{save.disabled=false}
      };
      detail.append(form,save);
    }
    for(const [key,label] of sectionDefs){
+     let galleryBodyInput=null;
      const sec=(p.sections||[]).find(s=>s.section_key===key);
      if(!admin&&!sec)continue;
      const wrap=el('div',{class:'section-editor',id:'project-section-'+key});wrap.style.scrollMarginTop='24px';wrap.append(el('h2',{},label));
      if(key==='documents'||key==='gallery'){
-       let galleryBodyInput=null;
        const fileArea=el('div',{class:'portal-resource-list'});
        const refreshFiles=async()=>{
          fileArea.replaceChildren(el('p',{class:'portal-resource-help'},'Loading private files…'));
@@ -467,9 +470,13 @@
        const payload={project_id:p.id,section_key:key,title:label,body:body.value,is_published:vis.value==='true',sort_order:sectionDefs.findIndex(x=>x[0]===key),updated_at:new Date().toISOString()};
        saveSec.disabled=true;
        try{
-         const {error}=await db.from('project_sections').upsert(payload,{onConflict:'project_id,section_key'});
+         const {data:saved,error}=await db.from('project_sections').upsert(payload,{onConflict:'project_id,section_key'}).select('id,body,is_published,updated_at').single();
          if(error)throw error;
-         say(label+' saved.');
+         if(saved.body!==body.value||saved.is_published!==(vis.value==='true'))throw new Error('The database did not confirm the exact content and visibility you submitted.');
+         const refreshed=await db.from('project_sections').select('*').eq('project_id',p.id).order('sort_order');
+         if(refreshed.error)throw refreshed.error;
+         p.sections=refreshed.data||[];
+         say(label+' saved and verified.');
        }catch(error){say('Section save failed: '+(error.message||'database error'),true)}
        finally{saveSec.disabled=false}
      };
