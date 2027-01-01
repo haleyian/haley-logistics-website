@@ -300,6 +300,33 @@
      importer.append(importBox,importButton);detail.append(importer);
    }
    if(admin){
+     const publication=el('div',{class:'section-editor'});
+     publication.append(el('h2',{},'Publication Status'));
+     const publicationList=el('div',{class:'project-list','aria-live':'polite'});
+     for(const [key,label] of sectionDefs){
+       const item=(p.sections||[]).find(s=>s.section_key===key);
+       const row=el('div',{class:'project-choice'},label);
+       row.append(el('small',{},item?.is_published?'PUBLISHED':'DRAFT / NOT PUBLISHED'));
+       publicationList.append(row);
+     }
+     publication.append(publicationList);
+     const bulkActions=el('div',{style:'display:flex;gap:10px;flex-wrap:wrap;margin-top:14px'});
+     const publishAll=el('button',{type:'button',class:'portal-button'},'Publish All Sections');
+     const unpublishAll=el('button',{type:'button',class:'portal-button secondary'},'Unpublish All Sections');
+     const setPublication=async published=>{
+       if(!confirm((published?'Publish':'Unpublish')+' all four sections for this project?'))return;
+       publishAll.disabled=true;unpublishAll.disabled=true;
+       try{
+         const rows=sectionDefs.map(([key,label],index)=>{const current=(p.sections||[]).find(s=>s.section_key===key);return {project_id:p.id,section_key:key,title:label,body:current?.body||'',is_published:published,sort_order:index,updated_at:new Date().toISOString()}});
+         const {error}=await db.from('project_sections').upsert(rows,{onConflict:'project_id,section_key'});
+         if(error)throw error;
+         say('All sections '+(published?'published.':'unpublished.'));
+         await openProject(p);
+       }catch(error){say('Publication update failed: '+(error.message||'database error'),true)}
+       finally{publishAll.disabled=false;unpublishAll.disabled=false}
+     };
+     publishAll.onclick=()=>setPublication(true);unpublishAll.onclick=()=>setPublication(false);
+     bulkActions.append(publishAll,unpublishAll);publication.append(bulkActions);detail.append(publication);
      const form=el('div',{class:'portal-form-grid'});
      const name=el('input',{class:'portal-input',value:p.name,maxlength:'140'});
      const number=el('input',{class:'portal-input',type:'number',min:'1',step:'1',value:p.project_number??''});
@@ -427,7 +454,19 @@
        }catch(error){say('Section save failed: '+(error.message||'database error'),true)}
        finally{saveSec.disabled=false}
      };
-     wrap.append(el('label',{class:'portal-label',for:bodyId},'Content'),body,el('label',{class:'portal-label',for:visibilityId},'Visibility'),vis,saveSec);detail.append(wrap);
+     const unpublish=el('button',{type:'button',class:'portal-button secondary'},'Unpublish '+label);
+     unpublish.disabled=!sec?.is_published;
+     unpublish.onclick=async()=>{
+       if(!confirm('Unpublish '+label+'?'))return;
+       unpublish.disabled=true;
+       try{
+         const {error}=await db.from('project_sections').upsert({project_id:p.id,section_key:key,title:label,body:body.value,is_published:false,sort_order:sectionDefs.findIndex(x=>x[0]===key),updated_at:new Date().toISOString()},{onConflict:'project_id,section_key'});
+         if(error)throw error;
+         say(label+' unpublished.');await openProject(p);
+       }catch(error){say('Could not unpublish '+label+': '+(error.message||'database error'),true);unpublish.disabled=false}
+     };
+     const actions=el('div',{style:'display:flex;gap:10px;flex-wrap:wrap;margin-top:12px'});actions.append(saveSec,unpublish);
+     wrap.append(el('label',{class:'portal-label',for:bodyId},'Content'),body,el('label',{class:'portal-label',for:visibilityId},'Visibility'),vis,actions);detail.append(wrap);
    }
  }
  document.getElementById('create-project').onclick=async()=>{
