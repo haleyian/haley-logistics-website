@@ -316,3 +316,8 @@ The V2 portal is **not yet declared ready for real participant release**. The re
 - Complete the final Founder-led content and interface review before publishing anything.
 
 All project and corporate records remain unpublished and corporate document file paths remain empty unless separately updated by an approved upload. No private project material is authorized for participant release by this review. The V2 preview remains on `v2-development`; production branch and production website remain untouched; no paid service or subscription was added.
+
+
+### Founder decision — leaked-password protection (December 31, 2026)
+
+The Founder reviewed the outstanding leaked-password-protection warning and decided that enabling Supabase's HaveIBeenPwned password screening is not necessary for this humorous, invitation-only portal at this time. The setting remains disabled by deliberate choice. No configuration change was made, no paid service was enabled, and the $0/month operating-cost constraint remains in force. Retain the warning as an acknowledged security trade-off; revisit only if the portal's use, sensitivity, or risk profile materially changes.
