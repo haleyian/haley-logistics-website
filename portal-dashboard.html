@@ -277,6 +277,10 @@
        try{structured=JSON.parse(body||'')}catch(_){}
        if(key==='overview'&&structured&&structured.version===1){
          const add=(tag,value,cls)=>{if(!value)return;const node=el(tag,{},value);if(cls)node.className=cls;node.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7';container.append(node)};
+         if(structured.heroImage){
+           const {data:signedHero,error:heroError}=await db.storage.from('project-files').createSignedUrl(structured.heroImage,3600);
+           if(!heroError&&signedHero?.signedUrl){const hero=el('img',{src:signedHero.signedUrl,alt:p.name+' project photograph',loading:'lazy',decoding:'async'});hero.style.cssText='display:block;width:100%;max-height:440px;object-fit:cover;margin:16px 0 24px';container.append(hero)}
+         }
          add('p',structured.legacyOverview,'project-legacy-copy');
          const exp=structured.expedition||{};
          const facts=[['Destination',exp.destination],['Departure point',exp.departurePoint],['Dates',[exp.startDate,exp.endDate].filter(Boolean).join(' – ')]].filter(x=>x[1]);
