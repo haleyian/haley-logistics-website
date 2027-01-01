@@ -10,6 +10,12 @@
 .portal-nav-row .mobile-menu-panel{top:calc(100% + 1px);left:0;width:360px;max-width:min(90vw,430px)}
 .portal-sign-out{flex:0 0 auto}
 @media(max-width:560px){.portal-nav-row .mobile-menu-panel{width:min(360px,calc(100vw - 36px))}}
+
+/* Match the shared portal sign-out control styling used on the dashboard. */
+.portal-button{border:0;background:var(--ink);color:#fff;padding:12px 16px;font:700 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.portal-button.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.portal-button:disabled{opacity:.5;cursor:wait}
+.portal-sign-out{flex:0 0 auto}
 </style></head><body>
 <header class="site-header"><div class="shell header-main"><a class="brand" href="index.html"><span class="monogram">HL</span><span class="brand-divider"></span><span class="brand-name">HALEY LOGISTICS CO.<small>PRIVATE OPERATIONS</small></span></a><div class="header-tagline"><span class="tagline-mark">∕∕</span><span>Planning What the Founder Wants Since 2021.</span></div></div><div class="nav-rule"><div class="shell nav-container portal-nav-row"><details class="mobile-menu"><summary aria-label="Open portal navigation menu"><span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></summary><div class="mobile-menu-panel"><h2>Portal Navigation</h2><nav aria-label="Portal navigation"><a href="portal-dashboard.html">Project Dashboard</a><a href="corporate-documents.html" class="active">Corporate Documents</a></nav></div></details><button id="sign-out" class="portal-button secondary portal-sign-out" type="button">Sign Out</button></div></div></header>
 <main class="shell portal-wrap"><div class="portal-top"><div><p class="small-label">RESTRICTED AREA / CONTROLLED DOCUMENTS</p><h1>Corporate Documents</h1><p id="identity">Checking access…</p></div></div>
