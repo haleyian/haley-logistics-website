@@ -124,7 +124,7 @@
    try{
      const data=readModel(),target=$('preview-content');target.replaceChildren();
      const add=(tag,value)=>{if(value===null||value===undefined||String(value).trim()==='')return;const n=document.createElement(tag);n.textContent=String(value);target.append(n)};
-     add('h2',$('project-name').value);add('p',$('project-summary').value);
+     add('h2',$('project-name').value);add('p',$('project-summary').value);if(data.heroImage){const {data:signedHero,error:heroError}=await db.storage.from('project-files').createSignedUrl(data.heroImage,3600);if(!heroError&&signedHero?.signedUrl){const img=document.createElement('img');img.src=signedHero.signedUrl;img.alt='Main project photograph';img.style.cssText='display:block;width:100%;max-height:440px;object-fit:cover;margin:16px 0 24px';target.append(img)}else{add('p','Main project photograph could not be previewed: '+(heroError?.message||'signed image unavailable'))}}
      const exp=data.expedition||{};add('div',[exp.destination,[exp.startDate,exp.endDate].filter(Boolean).join(' – ')].filter(Boolean).join(' · '));
      add('h3','The Expedition at a Glance');add('p',[exp.departurePoint,(exp.species||[]).join(', ')].filter(Boolean).join(' · '));
      if(data.basics?.length){add('h3','The Basics');data.basics.forEach(x=>{add('h3',x.title);add('p',x.description)})}
