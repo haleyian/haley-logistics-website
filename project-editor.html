@@ -81,10 +81,10 @@
    const remove=document.createElement('button');remove.type='button';remove.className='editor-small-button';remove.textContent='Remove';remove.onclick=()=>{row.remove();markDirty()};top.append(caption,remove);row.append(top);
    if(kind==='basic'){const title=input(values.title,'Arrangement title, e.g. Charter');const desc=area(values.description,'Describe what participants have signed up for…');row.append(label('Entry title',title),label('Description',desc))}
    if(kind==='species'){const name=input(values.name||values,'Species name');row.append(label('Species',name))}
-   if(kind==='itinerary'){const date=input(values.date,'Date or date range');const desc=area(values.description,'What happens during this part of the trip?');row.append(label('Date',date),label('Description',desc))}
+   if(kind==='itinerary'){const date=input(values.date,'Date or date range');const title=input(values.title,'Entry title, e.g. Arrival in Anchorage');const body=area(values.description??values.body??'','Describe what happens during this part of the trip…');row.append(label('Date',date),label('Title',title),label('Body',body))}
    container.append(row);return row;
  }
- function readRepeats(id,kind){return Array.from($(id).children).map(row=>{const fields=row.querySelectorAll('input,textarea');if(kind==='basic')return {title:fields[0].value.trim(),description:fields[1].value.trim()};if(kind==='species')return {name:fields[0].value.trim()};return {date:fields[0].value.trim(),description:fields[1].value.trim()}}).filter(x=>kind==='basic'?(x.title||x.description):kind==='species'?x.name:(x.date||x.description))}
+ function readRepeats(id,kind){return Array.from($(id).children).map(row=>{const fields=row.querySelectorAll('input,textarea');if(kind==='basic')return {title:fields[0].value.trim(),description:fields[1].value.trim()};if(kind==='species')return {name:fields[0].value.trim()};return {date:fields[0].value.trim(),title:fields[1].value.trim(),description:fields[2].value.trim()}}).filter(x=>kind==='basic'?(x.title||x.description):kind==='species'?x.name:(x.date||x.title||x.description))}
  function seedRepeats(){model.species=(model.species||model.expedition.species||[]);(model.species||[]).forEach(x=>addRepeat($('species-list'),x,'species'));model.basics.forEach(x=>addRepeat($('basics-list'),x,'basic'));itinerary.forEach(x=>addRepeat($('itinerary-list'),x,'itinerary'))}
  seedRepeats();
  $('add-species').onclick=()=>{addRepeat($('species-list'),{},'species');markDirty()};
@@ -124,7 +124,7 @@
      const exp=data.expedition||{};add('div',[exp.destination,[exp.startDate,exp.endDate].filter(Boolean).join(' – ')].filter(Boolean).join(' · '));
      add('h3','The Expedition at a Glance');add('p',[exp.departurePoint,(exp.species||[]).join(', ')].filter(Boolean).join(' · '));
      if(data.basics?.length){add('h3','The Basics');data.basics.forEach(x=>{add('h3',x.title);add('p',x.description)})}
-     const entries=readRepeats('itinerary-list','itinerary');if(entries.length){add('h3','Itinerary');entries.forEach(x=>add('p',[x.date,x.description].filter(Boolean).join(' — ')))}
+     const entries=readRepeats('itinerary-list','itinerary');if(entries.length){add('h3','Itinerary');entries.forEach(x=>{add('p',x.date);add('h3',x.title);add('p',x.description)})}
      for(const [key,title] of [['main','Main Links'],['resources','Resources'],['inspiration','Inspiration']]){
        const links=readLinks(key);if(links.length){add('h3',title);links.forEach(x=>{const url=safeUrl(x.url);if(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=x.title||url;target.append(a)}add('p',x.description)})}
      }
