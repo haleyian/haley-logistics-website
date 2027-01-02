@@ -120,7 +120,7 @@
    }catch(e){state.textContent='Draft not saved';say('Save failed: '+(e.message||'database error'),true)}
    finally{saving=false;if(dirty)timer=setTimeout(saveDraft,900)}
  }
- function preview(){
+ async function preview(){
    try{
      const data=readModel(),target=$('preview-content');target.replaceChildren();
      const add=(tag,value)=>{if(value===null||value===undefined||String(value).trim()==='')return;const n=document.createElement(tag);n.textContent=String(value);target.append(n)};
