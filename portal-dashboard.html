@@ -296,7 +296,7 @@
        }
        if(key==='itinerary'&&Array.isArray(structured)){
          const timeline=el('div',{style:'display:grid;gap:0;margin-top:8px'});
-         structured.filter(x=>x.date||x.description).forEach((item,index)=>{const row=el('div',{style:'display:grid;grid-template-columns:minmax(90px,.35fr) minmax(0,1fr);gap:18px;padding:15px 0;border-bottom:1px solid var(--line)'});row.append(el('strong',{style:'font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--orange)'},item.date||''),el('p',{style:'margin:0;white-space:pre-wrap;line-height:1.7'},item.description||''));timeline.append(row)});container.append(timeline);return;
+         structured.filter(x=>x.date||x.title||x.description).forEach((item,index)=>{const row=el('div',{style:'display:grid;grid-template-columns:minmax(90px,.35fr) minmax(0,1fr);gap:18px;padding:15px 0;border-bottom:1px solid var(--line)'});const content=el('div');if(item.title)content.append(el('h3',{style:'font:600 19px/1.35 var(--sans);margin:0 0 8px'},item.title));if(item.description)content.append(el('p',{style:'margin:0;white-space:pre-wrap;line-height:1.7'},item.description));row.append(el('strong',{style:'font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--orange)'},item.date||''),content);timeline.append(row)});container.append(timeline);return;
        }
      }
      const textView=el('div',{},body||'No information has been added to this section yet.');
